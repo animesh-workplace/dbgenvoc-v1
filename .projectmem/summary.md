@@ -1,4 +1,4 @@
-# projectmem - dbgenvoc_v1
+# projectmem - dbgenvoc-v1
 
 _Last updated: 2026-12-04_
 
@@ -6,6 +6,8 @@ _Last updated: 2026-12-04_
 Add your description here
 
 ## Recent issues
+- [DONE] #0008 Gatus health check for dbGENVOC failed in prod HTTPS mode: probing http://host.docker.internal/dbgenvoc/api/health.php redirected to https://host.docker.internal/... and failed TLS cert verification (cert is for research.nibmg.ac.in, not host.docker.internal) [../infra/gatus-config.yaml] (fixed)
+- [DONE] #0007 dbGENVOC v1 was not running and failed to link via outer nibmg-nginx: containers were stopped (raw docker CLI fails with API v1.41 vs min v1.44 against Podman 4.9.3) and outer Nginx dbgenvoc.conf still pointed to stale port 127.0.0.1:8080 instead of .env HTTP_PORT=8000 [.env] (fixed)
 - [DONE] #0006 Rootless Podman nginx failed with chown('/var/cache/nginx/client_temp', 101) Operation not permitted when NGINX_UID=0 and Permission denied when NGINX_UID=1000 without keep-id [docker-compose.podman.yml] (fixed)
 - [DONE] #0005 Rootless nginx failed with Permission denied on /var/cache/nginx/client_temp and /var/log/nginx/error.log on fresh/prod servers when bind mounts were root-owned or UID differed [docker-compose.yml] (fixed)
 - [DONE] #0004 Production docker compose up failed with: container dbgenvoc-app had unexpected health status "" when built with docker-container/OCI driver [docker-compose.yml] (fixed)
@@ -36,12 +38,16 @@ Add your description here
 - v1.2 (2026-11-18): Fixed PHP 8.3 undefined array key session warnings, added production php.ini (display_errors=Off), skipped unknown tables in import_from_mysql.py [CHANGELOG.md]
 - v1.3 (2026-11-18): Fixed import_from_mysql.py positional INSERT column-order mismatch by parsing CREATE TABLE column order from MySQL dump [scripts/import_from_mysql.py]
 - ANUBIS_COOKIE_SECURE=false and ANUBIS_COOKIE_PARTITIONED=false are currently set in .env for plain-HTTP LAN testing; switch both back to true behind HTTPS in production. [.env]
+- Operational gotcha: On hosts with Docker CLI 29+ (min API 1.44) and Podman 4.9.x (API 1.41), raw docker commands fail; always use ./scripts/manage.sh. Whenever HTTP_PORT changes in .env, re-run parent infra/manage.sh sync-portals so nibmg-nginx does not keep proxying to a stale port. [scripts/manage.sh]
 
 ## Key files
 - `docker-compose.yml`
 - `app/public/results.php`
-- `CHANGELOG.md`
 - `docker-compose.podman.yml`
+- `CHANGELOG.md`
+- `dbgenvoc.conf`
+- `scripts/manage.sh`
+- `infra/manage.sh`
 - `app/src/db.php`
 - `import_from_mysql.py`
 - `docker/nginx/default.conf`
@@ -49,15 +55,12 @@ Add your description here
 - `login.php`
 - `app/src/mailer.php`
 - `app/public/contact.php`
+- `results.php`
 - `docker/nginx/host-nginx-snippet.conf`
 - `docker/nginx/nginx.conf`
+- `./scripts/manage.sh`
+- `../infra/gatus-config.yaml`
 - `app/src/config.php`
-- `data/dbgenvoc.sqlite`
-- `data/users.sqlite`
-- `schema/dbgenvoc_sqlite.sql`
-- `php.ini`
-- `scripts/import_from_mysql.py`
-- `app/public/index.php`
 
 ## Open questions
 - None logged yet.

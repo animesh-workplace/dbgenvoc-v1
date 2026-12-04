@@ -1,0 +1,4 @@
+# #0008 Gatus health check for dbGENVOC failed in prod HTTPS mode: probing http://host.docker.internal/dbgenvoc/api/health.php redirected to https://host.docker.internal/... and failed TLS cert verification (cert is for research.nibmg.ac.in, not host.docker.internal)
+
+- 2026-12-04T21:21:57Z `issue`: Gatus health check for dbGENVOC failed in prod HTTPS mode: probing http://host.docker.internal/dbgenvoc/api/health.php redirected to https://host.docker.internal/... and failed TLS cert verification (cert is for research.nibmg.ac.in, not host.docker.internal) [../infra/gatus-config.yaml]
+- 2026-12-04T21:21:57Z `fix`: Added client.insecure: true to the dbGENVOC endpoint in parent infra/gatus-config.yaml and restarted nibmg-gatus; Gatus now reports HTTP 200 (success: true) while staying compatible with both HTTP dev and HTTPS prod modes [../infra/gatus-config.yaml]

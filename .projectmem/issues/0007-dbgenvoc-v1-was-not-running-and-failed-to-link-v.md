@@ -1,0 +1,4 @@
+# #0007 dbGENVOC v1 was not running and failed to link via outer nibmg-nginx: containers were stopped (raw docker CLI fails with API v1.41 vs min v1.44 against Podman 4.9.3) and outer Nginx dbgenvoc.conf still pointed to stale port 127.0.0.1:8080 instead of .env HTTP_PORT=8000
+
+- 2026-12-04T21:21:04Z `issue`: dbGENVOC v1 was not running and failed to link via outer nibmg-nginx: containers were stopped (raw docker CLI fails with API v1.41 vs min v1.44 against Podman 4.9.3) and outer Nginx dbgenvoc.conf still pointed to stale port 127.0.0.1:8080 instead of .env HTTP_PORT=8000 [.env]
+- 2026-12-04T21:21:04Z `fix`: Started stack via ./scripts/manage.sh up (auto-detected rootless Podman + docker-compose.podman.yml) and ran parent infra/manage.sh sync-portals to render dbgenvoc.conf with HTTP_PORT=8000 and reload nibmg-nginx; verified HTTP 200 on /dbgenvoc/api/health.php, /, results.php, and search-genes.php [scripts/manage.sh]
