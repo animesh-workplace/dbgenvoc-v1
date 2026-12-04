@@ -6,6 +6,7 @@ _Last updated: 2026-12-04_
 Add your description here
 
 ## Recent issues
+- [DONE] #0004 Production docker compose up failed with: container dbgenvoc-app had unexpected health status "" when built with docker-container/OCI driver [docker-compose.yml] (fixed)
 - [DONE] #0003 Semgrep + Trivy security audit findings: unescaped form/banner outputs, unescaped json_encode() script embeds, missing exit after redirects, and root PHP-FPM container [app/public/results.php] (fixed)
 - [DONE] #0002 Broken ../../dbcares form actions, session_start() after output, and dead temp.png write in captcha [app/public/contact.php] (fixed)
 - [DONE] #0001 Missing PHPMailer require_once, missing Throwable catch, and legacy verification URL in registration [app/src/mailer.php] (fixed)
@@ -46,14 +47,14 @@ Add your description here
 - `app/public/contact.php`
 - `docker/nginx/host-nginx-snippet.conf`
 - `app/src/config.php`
-- `schema/dbgenvoc_sqlite.sql`
 - `data/dbgenvoc.sqlite`
+- `schema/dbgenvoc_sqlite.sql`
 - `data/users.sqlite`
 - `php.ini`
 - `scripts/import_from_mysql.py`
-- `config1.php/jscss.php/css-barplot.php`
-- `app/public/index.php`
 - `app/public/api/search-samples.php`
+- `app/public/index.php`
+- `config1.php/jscss.php/css-barplot.php`
 
 ## Open questions
 - None logged yet.

@@ -33,6 +33,12 @@ services:
       - users-data:/data-rw
       # Code is bind-mounted READ-ONLY so PHP-FPM cannot drop webshells.
       - ./app:/app:ro
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',9000)?0:1);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - dbgenvoc-network
 
