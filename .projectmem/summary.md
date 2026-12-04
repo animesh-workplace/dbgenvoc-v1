@@ -28,6 +28,7 @@ Add your description here
 - Named isolated Docker network dbgenvoc-network in docker-compose.yml and scoped PHP session.cookie_path=/dbgenvoc/ in Dockerfile to prevent cookie/network cross-talk with other portals on the same domain. [docker-compose.yml]
 - Parameterized docker/nginx/host-nginx-snippet.conf with ${HTTP_PORT} and added scripts/sync-host-nginx.sh to render dbgenvoc.conf from .env via envsubst '${HTTP_PORT}' and copy maintenance.html. [scripts/sync-host-nginx.sh]
 - Switched dbgenvoc-nginx to rootless Nginx (fibroscape pattern): user ${NGINX_UID:-1000}:${NGINX_GID:-1000}, listen 8080, cap_drop ALL with zero cap_add, custom docker/nginx/nginx.conf (pid /tmp/nginx.pid), and re-owned data/nginx-cache and data/nginx-logs to 1000:1000. [docker-compose.yml]
+- Added scripts/manage.sh matching parent infra/manage.sh runtime auto-detection (Docker, Podman, podman-docker, podman.socket, Compose v2), automatically applying docker-compose.podman.yml on rootless Podman and resolving non-zero NGINX_UID/NGINX_GID. [scripts/manage.sh]
 
 ## Notes
 - v1.0 (2026-11-18): Initial maintained release — cleaned 213->81 files (old/ archived), added PDO layer, prepared statements, PHPMailer Gmail SMTP, Docker + SQLite [CHANGELOG.md]
@@ -40,20 +41,20 @@ Add your description here
 - `docker-compose.yml`
 - `app/public/results.php`
 - `CHANGELOG.md`
+- `docker-compose.podman.yml`
 - `app/src/db.php`
 - `import_from_mysql.py`
 - `docker/nginx/default.conf`
-- `login.php`
 - `register.php`
+- `login.php`
 - `app/src/mailer.php`
 - `app/public/contact.php`
 - `docker/nginx/host-nginx-snippet.conf`
 - `docker/nginx/nginx.conf`
-- `docker-compose.podman.yml`
 - `app/src/config.php`
-- `schema/dbgenvoc_sqlite.sql`
-- `data/users.sqlite`
 - `data/dbgenvoc.sqlite`
+- `data/users.sqlite`
+- `schema/dbgenvoc_sqlite.sql`
 - `php.ini`
 - `scripts/import_from_mysql.py`
 - `app/public/index.php`
