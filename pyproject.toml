@@ -1,0 +1,10 @@
+[project]
+name = "dbgenvoc-v1"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Animesh", email = "animesh.workplace@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []

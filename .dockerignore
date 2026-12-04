@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.env.*
+.agents
+data/
+scripts/
+docker/
+*.sql
+!schema/*.sql
+*.md
+__pycache__

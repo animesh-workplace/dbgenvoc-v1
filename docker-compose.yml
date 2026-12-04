@@ -1,0 +1,120 @@
+services:
+  # PHP-FPM application container (no Apache; nginx serves it).
+  app:
+    container_name: dbgenvoc-app
+    build: .
+    image: dbgenvoc-app:latest
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    mem_limit: 1g
+    pids_limit: 100
+    environment:
+      DB_DRIVER: ${DB_DRIVER:-sqlite}
+      DB_PATH: ${DB_PATH:-/data-ro/dbgenvoc.sqlite}
+      DB_USERS_PATH: ${DB_USERS_PATH:-/data-rw/users.sqlite}
+      # Gmail SMTP for DAC committee mail
+      GMAIL_USERNAME: ${GMAIL_USERNAME:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+      GMAIL_FROM_NAME: ${GMAIL_FROM_NAME:-dbGENVOC}
+      DAC_EMAIL: ${DAC_EMAIL:-dbgenvoc-daco@nibmg.ac.in}
+    volumes:
+      # Immutable 5.5 GB genomic reference database (read-only mount).
+      - ./data/dbgenvoc.sqlite:/data-ro/dbgenvoc.sqlite:ro
+      # Isolated writable volume for users_request, users, feedback only.
+      - users-data:/data-rw
+      # Code is bind-mounted READ-ONLY so PHP-FPM cannot drop webshells.
+      - ./app:/app:ro
+    networks:
+      - dbgenvoc-network
+
+  # Anubis proof-of-work bot protection proxy sitting in front of nginx.
+  # Receives traffic on 127.0.0.1:HTTP_PORT (proxied from host nginx at
+  # /dbgenvoc) and forwards verified requests to the internal nginx service.
+  anubis:
+    container_name: dbgenvoc-anubis
+    image: ghcr.io/techarohq/anubis:v1.28.2
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 64
+    ports:
+      # Bind strictly to loopback so port 8080 is not exposed on public NICs.
+      - "127.0.0.1:${HTTP_PORT:-8080}:8923"
+    environment:
+      BIND: ":8923"
+      TARGET: "http://nginx:8080"
+      BASE_PREFIX: "${ANUBIS_BASE_PREFIX:-/dbgenvoc}"
+      STRIP_BASE_PREFIX: "false"
+      DIFFICULTY: "${ANUBIS_DIFFICULTY:-4}"
+      SERVE_ROBOTS_TXT: "${ANUBIS_SERVE_ROBOTS_TXT:-true}"
+      OG_PASSTHROUGH: "${ANUBIS_OG_PASSTHROUGH:-true}"
+      COOKIE_EXPIRATION_TIME: "${ANUBIS_COOKIE_EXPIRATION_TIME:-168h}"
+      COOKIE_DOMAIN: "${ANUBIS_COOKIE_DOMAIN:-}"
+      COOKIE_SECURE: "${ANUBIS_COOKIE_SECURE:-true}"
+      COOKIE_PARTITIONED: "${ANUBIS_COOKIE_PARTITIONED:-true}"
+      ED25519_PRIVATE_KEY_HEX: "${ANUBIS_ED25519_PRIVATE_KEY_HEX:-}"
+    depends_on:
+      nginx:
+        condition: service_healthy
+    networks:
+      - dbgenvoc-network
+
+  nginx:
+    container_name: dbgenvoc-nginx
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    user: "${NGINX_UID:-1000}:${NGINX_GID:-1000}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 64
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev,mode=1777
+      - /var/www/html:size=1m,noexec,nosuid,nodev,mode=1777
+    # Internal only: all external traffic enters through Anubis above.
+    expose:
+      - "8080"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./app:/app:ro
+      # Persistent FastCGI cache and access/error logs stored locally in ./data/
+      - ./data/nginx-cache:/var/cache/nginx
+      - ./data/nginx-logs:/var/log/nginx
+    # Expose only app/public inside the nginx docroot as /dbgenvoc -> /app/public.
+    command: sh -c "mkdir -p /var/cache/nginx/fastcgi && ln -sfn /app/public /var/www/html/dbgenvoc && exec nginx -g 'daemon off;'"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/dbgenvoc/api/health.php >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - dbgenvoc-network
+
+networks:
+  dbgenvoc-network:
+    name: dbgenvoc-network
+    driver: bridge
+
+volumes:
+  users-data:

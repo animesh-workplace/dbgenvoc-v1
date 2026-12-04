@@ -1,0 +1,43 @@
+# Environment secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# SQLite databases, WAL/journal sidecars, and local nginx cache/logs
+data/*.sqlite
+data/*.sqlite-*
+data/*.sqlite3
+data/*.db
+data/nginx-cache/
+data/nginx-logs/
+*.sqlite-wal
+*.sqlite-shm
+
+# Large SQL dumps (keep schema DDL files tracked)
+*.sql
+*.sql.gz
+!schema/*.sql
+
+# Python / helper scripts
+__pycache__/
+*.py[cod]
+.venv/
+
+# Agent / local tool state
+.agents/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+.projectmem/watch.pid
+.projectmem/watch.log
+.projectmem/structure.json

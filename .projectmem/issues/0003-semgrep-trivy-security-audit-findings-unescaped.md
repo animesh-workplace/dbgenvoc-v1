@@ -1,0 +1,4 @@
+# #0003 Semgrep + Trivy security audit findings: unescaped form/banner outputs, unescaped json_encode() script embeds, missing exit after redirects, and root PHP-FPM container
+
+- 2026-12-03T05:57:50Z `issue`: Semgrep + Trivy security audit findings: unescaped form/banner outputs, unescaped json_encode() script embeds, missing exit after redirects, and root PHP-FPM container [app/public/results.php]
+- 2026-12-03T05:57:50Z `fix`: Security Audit & Hardening (Semgrep + Trivy): escaped re-populated form fields in register.php/contact.php with htmlspecialchars(..., ENT_QUOTES, 'UTF-8'), fixed <textarea> value rendering, removed duplicate htmlspecialchars() from test_input(), added exit; after header('location: ...'); escaped $_GET['name'], $pathname, $pathgene, $table with h() in results.php and added JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT to all json_encode() script embeds. [app/public/results.php]
