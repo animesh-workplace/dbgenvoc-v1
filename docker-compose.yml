@@ -78,6 +78,28 @@ services:
     networks:
       - dbgenvoc-network
 
+  # One-shot init container: creates and chowns ./data/nginx-cache and
+  # ./data/nginx-logs to NGINX_UID:NGINX_GID before rootless nginx starts,
+  # preventing Permission denied errors on fresh deploys or root-created dirs.
+  nginx-init:
+    container_name: dbgenvoc-nginx-init
+    image: nginx:1.30-alpine
+    restart: "no"
+    user: "0:0"
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    pids_limit: 32
+    volumes:
+      - ./data/nginx-cache:/var/cache/nginx
+      - ./data/nginx-logs:/var/log/nginx
+    command: >
+      sh -c "mkdir -p /var/cache/nginx/fastcgi /var/cache/nginx/client_temp
+      /var/cache/nginx/proxy_temp /var/cache/nginx/fastcgi_temp
+      /var/cache/nginx/uwsgi_temp /var/cache/nginx/scgi_temp /var/log/nginx
+      && chown -R ${NGINX_UID:-1000}:${NGINX_GID:-1000} /var/cache/nginx /var/log/nginx
+      && chmod 755 /var/cache/nginx /var/log/nginx"
+
   nginx:
     container_name: dbgenvoc-nginx
     image: nginx:1.30-alpine
@@ -104,7 +126,7 @@ services:
       - ./data/nginx-cache:/var/cache/nginx
       - ./data/nginx-logs:/var/log/nginx
     # Expose only app/public inside the nginx docroot as /dbgenvoc -> /app/public.
-    command: sh -c "mkdir -p /var/cache/nginx/fastcgi && ln -sfn /app/public /var/www/html/dbgenvoc && exec nginx -g 'daemon off;'"
+    command: sh -c "ln -sfn /app/public /var/www/html/dbgenvoc && exec nginx -g 'daemon off;'"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/dbgenvoc/api/health.php >/dev/null 2>&1 || exit 1"]
       interval: 30s
@@ -114,6 +136,8 @@ services:
     depends_on:
       app:
         condition: service_healthy
+      nginx-init:
+        condition: service_completed_successfully
     networks:
       - dbgenvoc-network
 
