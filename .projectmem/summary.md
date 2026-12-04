@@ -6,6 +6,7 @@ _Last updated: 2026-12-04_
 Add your description here
 
 ## Recent issues
+- [DONE] #0006 Rootless Podman nginx failed with chown('/var/cache/nginx/client_temp', 101) Operation not permitted when NGINX_UID=0 and Permission denied when NGINX_UID=1000 without keep-id [docker-compose.podman.yml] (fixed)
 - [DONE] #0005 Rootless nginx failed with Permission denied on /var/cache/nginx/client_temp and /var/log/nginx/error.log on fresh/prod servers when bind mounts were root-owned or UID differed [docker-compose.yml] (fixed)
 - [DONE] #0004 Production docker compose up failed with: container dbgenvoc-app had unexpected health status "" when built with docker-container/OCI driver [docker-compose.yml] (fixed)
 - [DONE] #0003 Semgrep + Trivy security audit findings: unescaped form/banner outputs, unescaped json_encode() script embeds, missing exit after redirects, and root PHP-FPM container [app/public/results.php] (fixed)
@@ -47,15 +48,15 @@ Add your description here
 - `app/src/mailer.php`
 - `app/public/contact.php`
 - `docker/nginx/host-nginx-snippet.conf`
+- `docker/nginx/nginx.conf`
+- `docker-compose.podman.yml`
 - `app/src/config.php`
+- `schema/dbgenvoc_sqlite.sql`
 - `data/users.sqlite`
 - `data/dbgenvoc.sqlite`
-- `schema/dbgenvoc_sqlite.sql`
 - `php.ini`
 - `scripts/import_from_mysql.py`
-- `app/public/api/search-samples.php`
 - `app/public/index.php`
-- `config1.php/jscss.php/css-barplot.php`
 
 ## Open questions
 - None logged yet.

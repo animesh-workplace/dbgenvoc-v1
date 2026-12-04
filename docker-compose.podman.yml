@@ -1,0 +1,22 @@
+# Rootless Podman overlay for dbGENVOC
+#
+# Maps container NGINX_UID:NGINX_GID (default 1000:1000) directly to the host
+# user so bind-mounted ./data/nginx-cache and ./data/nginx-logs stay writable
+# and host-owned without running nginx as UID 0 (which triggers nginx's
+# chown(..., 101) failure under cap_drop: ALL).
+#
+# Usage on rootless Podman:
+#   docker compose -f docker-compose.yml -f docker-compose.podman.yml up -d --build
+# (Do NOT apply this overlay on Docker Engine, which does not support keep-id.)
+
+services:
+  nginx-init:
+    userns_mode: keep-id
+    user: "${NGINX_UID:-1000}:${NGINX_GID:-1000}"
+    command: >
+      sh -c "mkdir -p /var/cache/nginx/fastcgi /var/cache/nginx/client_temp
+      /var/cache/nginx/proxy_temp /var/cache/nginx/fastcgi_temp
+      /var/cache/nginx/uwsgi_temp /var/cache/nginx/scgi_temp /var/log/nginx"
+
+  nginx:
+    userns_mode: keep-id
