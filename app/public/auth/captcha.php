@@ -1,7 +1,12 @@
 <?php
 session_start();
-$captcha_num = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890abcdefghijklmnopqrstuvwxyz';
-$captcha_num = substr(str_shuffle($captcha_num), 0, 6);
+// Cryptographically random 6-character code (str_shuffle is not a secure
+// random source) with noise so OCR cannot trivially read it.
+$captcha_chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890abcdefghijklmnopqrstuvwxyz';
+$captcha_num = '';
+for ($i = 0; $i < 6; $i++) {
+    $captcha_num .= $captcha_chars[random_int(0, strlen($captcha_chars) - 1)];
+}
 $_SESSION["code"] = $captcha_num;
 //echo exec('whoami');
 // Change this defines to where Your fonts are stored
@@ -25,6 +30,25 @@ $white = imagecolorallocate( $canvas, 255, 255, 255 );
 // Create a rectangle and fill it white
 
 imagefilledrectangle( $canvas, 0, 0, 200, 100, $white );
+
+// Noise: a few random arcs and dots so automated OCR cannot cleanly
+// segment the glyphs (imagecolorallocate after fill keeps them black/gray).
+for ( $i = 0; $i < 4; $i++ ) {
+    imagesetthickness( $canvas, 2 );
+    imagearc(
+        $canvas,
+        random_int( 0, 200 ),
+        random_int( 0, 100 ),
+        random_int( 40, 160 ),
+        random_int( 20, 90 ),
+        random_int( 0, 180 ),
+        random_int( 180, 360 ),
+        imagecolorallocate( $canvas, random_int( 60, 160 ), random_int( 60, 160 ), random_int( 60, 160 ) )
+    );
+}
+for ( $i = 0; $i < 120; $i++ ) {
+    imagesetpixel( $canvas, random_int( 0, 199 ), random_int( 0, 99 ), imagecolorallocate( $canvas, random_int( 60, 180 ), random_int( 60, 180 ), random_int( 60, 180 ) ) );
+}
 
 // The path to the font
 
@@ -60,7 +84,21 @@ $y -= $box[7];
 
 // Add the text to the image
 
-imageTTFText( $canvas, $size, 0, $x, $y, $black, TTF_DIR.TTF_FONTFILE, $text );
+// Draw each character with a random slight rotation so a template-based
+// OCR read of the flat string does not work.
+$per_char_width = ( $box[2] - $box[0] ) / strlen( $text );
+for ( $ci = 0; $ci < strlen( $text ); $ci++ ) {
+    imageTTFText(
+        $canvas,
+        $size,
+        random_int( -18, 18 ),
+        (int)( $x + $ci * $per_char_width ),
+        $y,
+        $black,
+        TTF_DIR.TTF_FONTFILE,
+        $text[$ci]
+    );
+}
 //imageTTFText( $canvas, $size, 0, $x, $y, $black, $font, $text );
 //imageTTFText( $canvas, 30, 0, 90, 60, $black, $font, $text );
 
