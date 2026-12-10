@@ -1,20 +1,36 @@
-# Anubis default-deny bot policy for dbGENVOC (/dbgenvoc).
+# Anubis bot policy for dbGENVOC (/dbgenvoc).
 #
-# Challenges every request regardless of User-Agent so non-JS clients
-# (curl, python-requests, scrapers, crawlers) cannot bypass PoW by
-# changing or omitting their User-Agent. Only the lightweight health-check
-# endpoint used by Gatus is exempted.
+# Order matters: first matching rule wins.
+# 1. The Gatus health check passes without a challenge (no data, cheap).
+# 2. Known AI-scraper and CLI user agents are DENIED outright — mirrors
+#    Anubis's shipped default policy, which this custom file replaces.
+#    A plain proof-of-work would only cost them one CPU pass per week
+#    (challenge cookie lifetime), so known bad actors get nothing.
+# 3. Auth and API paths get a harder proof-of-work (difficulty 5).
+# 4. Everything else is challenged (default deny), regardless of User-Agent,
+#    so non-JS clients cannot bypass by changing or omitting their UA.
+#
+# DNS blocklists enabled: hosts on public denylists are denied up front.
 
 bots:
   - name: allow-healthcheck
     path_regex: ^/dbgenvoc/api/health\.php$
     action: ALLOW
 
+  - name: deny-ai-crawlers-and-cli
+    user_agent_regex: '(?i)(gptbot|claudebot|claude-web|anthropic-ai|bytespider|ccbot|google-extended|applebot-extended|perplexitybot|amazonbot|meta-externalagent|facebookbot|omgili|yandexbot|petalbot|scrapy|python-requests|python-urllib|curl/|wget|httpclient|go-http-client|java/|libwww|okhttp)'
+    action: DENY
+
+  - name: challenge-auth-api
+    path_regex: ^/dbgenvoc/(auth/|api/|results\.php)
+    action: CHALLENGE
+    difficulty: 5
+
   - name: challenge-all-default-deny
     path_regex: ^/
     action: CHALLENGE
 
-dnsbl: false
+dnsbl: true
 
 status_codes:
   CHALLENGE: 200
