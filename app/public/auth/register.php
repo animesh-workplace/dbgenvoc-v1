@@ -94,9 +94,21 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
         }
 
 
+
     if($captcha !== '' && hash_equals((string)$captcha, trim($_POST["captcha"] ?? '')))
     {
         if(empty($nameErr) && empty($emailErr) && empty($designationErr) && empty($affiliationErr) && empty($phoneErr) && empty($researchErr) && empty($username_err) && empty($password_err) && empty($confirm_password_err)){
+            // Server-side submission caps: each registration sends email, so a
+            // bot that passed the PoW once must not be able to mail-bomb the
+            // DAC inbox or arbitrary applicant addresses.
+            require_once __DIR__ . "/../../src/ratelimit.php";
+            dbgenvoc_flood_migrate($user_db);
+            if (!dbgenvoc_flood_allowed($user_db, $email, dbgenvoc_client_ip())) {
+                $emailErr = "Too many requests from this email or address. Please try again later or contact us directly.";
+            }
+        }
+
+    if(empty($nameErr) && empty($emailErr) && empty($designationErr) && empty($affiliationErr) && empty($phoneErr) && empty($researchErr) && empty($username_err) && empty($password_err) && empty($confirm_password_err)){
 
             $username = trim($_POST['username']);
             $email = trim($_POST['email']);
@@ -105,8 +117,8 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
             $password_hashed = password_hash($raw_password, PASSWORD_DEFAULT);
 
             // Store the registration request (parameterized, hashed password).
-            $stmt = $user_db->prepare("INSERT INTO users_request (name,email,designation,affiliation,phone_number,research,username, password,hash) VALUES (?,?,?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([$name,$email,$designation,$affiliation,$phone, $research,$username, $password_hashed,$hash]);
+            $stmt = $user_db->prepare("INSERT INTO users_request (name,email,designation,affiliation,phone_number,research,username, password,hash,ip) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt->execute([$name,$email,$designation,$affiliation,$phone, $research,$username, $password_hashed,$hash,dbgenvoc_client_ip()]);
 
             // Notify the DAC committee over Gmail SMTP (was: shell_exec python mail scripts).
             require_once __DIR__ . '/../../src/mailer.php';

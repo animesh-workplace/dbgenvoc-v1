@@ -17,7 +17,9 @@ CREATE TABLE IF NOT EXISTS users_request (
     username     TEXT,
     password     TEXT,
     hash         TEXT,
-    active       INTEGER DEFAULT 0
+    active       INTEGER DEFAULT 0,
+    ip           TEXT DEFAULT '',
+    created_at   TEXT DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS users (
@@ -28,11 +30,17 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE TABLE IF NOT EXISTS feedback (
-    id       INTEGER PRIMARY KEY AUTOINCREMENT,
-    name     TEXT,
-    email    TEXT,
-    feedback TEXT
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT,
+    email      TEXT,
+    feedback   TEXT,
+    ip         TEXT DEFAULT '',
+    created_at TEXT DEFAULT (datetime('now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_request_username ON users_request (username COLLATE NOCASE);
 CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
+CREATE INDEX IF NOT EXISTS idx_users_request_email ON users_request (email, created_at);
+CREATE INDEX IF NOT EXISTS idx_users_request_ip ON users_request (ip, created_at);
+CREATE INDEX IF NOT EXISTS idx_feedback_email ON feedback (email, created_at);
+CREATE INDEX IF NOT EXISTS idx_feedback_ip ON feedback (ip, created_at);

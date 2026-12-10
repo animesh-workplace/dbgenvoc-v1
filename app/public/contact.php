@@ -48,8 +48,15 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
  {
     if(empty($nameErr) && empty($emailErr) && empty($feedbackErr))
     {
-            $stmt = $user_db->prepare("INSERT INTO feedback (name,email,feedback) VALUES (?,?,?)");
-                $stmt->execute([$name,$email,$feedback]);
+            // Server-side submission caps (shared with registration): each
+            // feedback insert triggers an email to the DAC committee.
+            require_once __DIR__ . '/../src/ratelimit.php';
+            dbgenvoc_flood_migrate($user_db);
+            if (!dbgenvoc_flood_allowed($user_db, $email, dbgenvoc_client_ip())) {
+                $feedbackErr = "Too many requests from this email or address. Please try again later or contact us directly.";
+            } else {
+            $stmt = $user_db->prepare("INSERT INTO feedback (name,email,feedback,ip) VALUES (?,?,?,?)");
+                $stmt->execute([$name,$email,$feedback,dbgenvoc_client_ip()]);
                 $email = $_POST['email'];
 
                 // Notify the DAC committee over Gmail SMTP (was: PHP mail()).
@@ -64,7 +71,8 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
                 send_dac_email('dbGENVOC feedback', $message, $email);
         header("location: /dbgenvoc/contact.php");
         exit;
-                } else{
+            }
+        } else{
                         echo "Something went wrong. Please try again later.";
                 }
         }
