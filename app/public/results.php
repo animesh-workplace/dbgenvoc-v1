@@ -67,6 +67,8 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
     // Shared PDO connection (SQLite or MySQL via DB_DRIVER); replaces the
     // external db-link.ini + per-page mysqli_connect() calls.
     require_once __DIR__ . "/../src/db.php";
+    require_once __DIR__ . "/../src/search_parser.php";
+    require_once __DIR__ . "/../src/search_queries.php";
     function h($v) { return htmlspecialchars((string)($v ?? ""), ENT_QUOTES, "UTF-8"); }
     $link = db();
     $con = $link;
@@ -98,106 +100,32 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
         } elseif (preg_match($pattern, $raw_name) != 1) {
             echo "<p><h5 class='text-center'>Please change your search term <mark> " . $safe_name . " </mark>. It did not match with any gene or genome region.</h5></p>";
             exit();
-        } elseif (preg_match("/chr[1-9XY]+[\:\-\s](\d+|(\d+[\:\-]\d+)[,\s\n]chr)/", $raw_name) == 1) {
-            $keywordary = preg_split("/[,\s\n]+/", $raw_name);
-            $nr = 1;
-            $region_clauses = [];
-            $query_params = [];
-            foreach ($keywordary as $search) {
-                $keys = trim($search);
-                if (preg_match("/^chr[1-9XY]+[\:\-](\d+|(\d+[\:\-]\d+))/", $keys) == 1) {
-                    $position = trim($keys, " ");
-                    $search_arr = preg_split("/[\:\-]+/", $position);
-                    $chr = $search_arr[0];
-                    $start = (int)($search_arr[1] ?? 0);
-                    $end_raw = $search_arr[2] ?? '';
-                    $end = ($end_raw === '') ? $start : (int)$end_raw;
-                    if ($end - $start > 100000 && $nr == 1) {
-                        echo "<h5 class='text-center'>Please submit a region of at most 100 kb. Region is too large.\n<mark> " . htmlspecialchars("$chr: $start-$end", ENT_QUOTES, 'UTF-8') . "</mark></h5>";
-                        exit();
-                    } elseif ($end - $start > 110 && $nr > 1) {
-                        echo "<h5 class='text-center'>For Multi-region search, please submit a region of at most 110 bp. This region is too large.\n<mark> " . htmlspecialchars("$chr: $start-$end", ENT_QUOTES, 'UTF-8') . "</mark></h5>";
-                        exit();
-                    } elseif ($start > $end) {
-                        echo "<h5 class='text-center'>Invalid Region:<mark> " . htmlspecialchars("$chr: $start-$end", ENT_QUOTES, 'UTF-8') . "</mark></h5>";
-                        exit();
-                    } elseif ($nr > 100) {
-                        echo "<h5 class='text-center'>For Multi-region search, maximum<mark> 100</mark> region is allowed</h5>";
-                        exit();
-                    }
-                    $region_clauses[] = "(chrom = ? AND start BETWEEN ? AND ? AND end BETWEEN ? AND ?)";
-                    array_push($query_params, $chr, $start, $end, $start, $end);
-                    $nr++;
-                }
-            }
-            if (empty($region_clauses)) {
-                echo "<p><h5 class='text-center'>Please change your search term <mark>" . $safe_name . "</mark>. Invalid genomic region.</h5></p>";
-                exit();
-            }
-            $where_sql = implode(" OR ", $region_clauses);
-            $es = "select count(*) from exome_somatic where $where_sql";
-            $eg = "select count(*) from exome_germline where $where_sql";
-            $ws = "select count(*) from wg_somatic where $where_sql";
-            $wg = "select count(*) from wg_germline where $where_sql";
-            $tcga = "select count(*) from es_tcga where $where_sql";
-            $esj = "select count(*) from es_journal where $where_sql";
+        }
+        $parsed = dbgenvoc_parse_search($raw_name, DB_CI);
+        if (!empty($parsed['error'])) {
+            echo $parsed['error'];
+            exit();
+        }
+        $where_sql = $parsed['where'];
+        $query_params = $parsed['params'];
 
-            $es1 = "select esm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from exome_somatic where $where_sql";
-            $eg1 = "select egm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from exome_germline where $where_sql";
-            $ws1 = "select wsm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from wg_somatic where $where_sql";
-            $wg1 = "select wgm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from wg_germline where $where_sql";
-            $tcga1 = "select tcga_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,tumor_sample_barcode,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from es_tcga where $where_sql";
-            $esj1 = "select esj_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,tumor_sample_barcode,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from es_journal where $where_sql";
+        // One COUNT + one SELECT per variant table, built from the shared WHERE
+        // (replaces twelve hand-pasted SQL strings; see src/search_queries.php).
+        $Q = dbgenvoc_search_queries($where_sql, DB_CI);
+        $es = $Q['exome_somatic']['count'];   $es1 = $Q['exome_somatic']['select'];
+        $eg = $Q['exome_germline']['count'];  $eg1 = $Q['exome_germline']['select'];
+        $ws = $Q['wg_somatic']['count'];      $ws1 = $Q['wg_somatic']['select'];
+        $wg = $Q['wg_germline']['count'];     $wg1 = $Q['wg_germline']['select'];
+        $tcga = $Q['es_tcga']['count'];       $tcga1 = $Q['es_tcga']['select'];
+        $esj = $Q['es_journal']['count'];     $esj1 = $Q['es_journal']['select'];
+        if ($parsed['type'] === 'region') {
+            $chr = $parsed['chr'];
+            $start = $parsed['start'];
+            $end = $parsed['end'];
+        }
 
-        } elseif (preg_match('/[,\s\n]/', $raw_name) == 1) {
-            $keywordary = preg_split("/[\s\n,]+/", $raw_name);
-            $gene_terms = array_values(array_unique(array_filter(array_map('trim', $keywordary), function ($v) {
-                return $v !== '';
-            })));
-            if (empty($gene_terms)) {
-                echo "<h5 class='text-center'>Please enter search term</h5>";
-                exit();
-            }
-            if (count($gene_terms) > 600) {
-                echo "<h5 class='text-center'>For Multi-gene search, maximum <mark>600</mark> genes are allowed.</h5>";
-                exit();
-            }
-            $placeholders = implode(',', array_fill(0, count($gene_terms), '?'));
-            $query_params = $gene_terms;
-            $where_sql = "gene" . DB_CI . " IN ($placeholders)";
-
-            $es = "select count(*) from exome_somatic where $where_sql";
-            $eg = "select count(*) from exome_germline where $where_sql";
-            $ws = "select count(*) from wg_somatic where $where_sql";
-            $wg = "select count(*) from wg_germline where $where_sql";
-            $tcga = "select count(*) from es_tcga where $where_sql";
-            $esj = "select count(*) from es_journal where $where_sql";
-
-            $es1 = "select esm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from exome_somatic where $where_sql";
-            $eg1 = "select egm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from exome_germline where $where_sql";
-            $ws1 = "select wsm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from wg_somatic where $where_sql";
-            $wg1 = "select wgm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from wg_germline where $where_sql";
-            $tcga1 = "select tcga_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,tumor_sample_barcode,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from es_tcga where $where_sql";
-            $esj1 = "select esj_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,tumor_sample_barcode,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from es_journal where $where_sql";
-
-        } else {
-            $search = $raw_name;
-            $query_params = [$search];
-            $es = "select count(*) from exome_somatic where gene = ?" . DB_CI;
-            $eg = "select count(*) from exome_germline where gene = ?" . DB_CI;
-            $ws = "select count(*) from wg_somatic where gene = ?" . DB_CI;
-            $wg = "select count(*) from wg_germline where gene = ?" . DB_CI;
-            $tcga = "select count(*) from es_tcga where gene = ?" . DB_CI;
-            $esj = "select count(*) from es_journal where gene = ?" . DB_CI;
-
-            $es1 = "select esm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from exome_somatic where gene = ?" . DB_CI;
-            $eg1 = "select egm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from exome_germline where gene = ?" . DB_CI;
-            $ws1 = "select wsm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from wg_somatic where gene = ?" . DB_CI;
-            $wg1 = "select wgm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from wg_germline where gene = ?" . DB_CI;
-            $tcga1 = "select tcga_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,tumor_sample_barcode,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from es_tcga where gene = ?" . DB_CI;
-            $esj1 = "select esj_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,tumor_sample_barcode,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from es_journal where gene = ?" . DB_CI;
-
-            //patient's data
+        if ($parsed['type'] === 'gene') {
+            //patient's data: if no variant table matches the gene, retry as sample id
             $counts_done = true; // counts computed here; the "//b:" block below can skip them
             $result = db_query($con, $es, $query_params);
             $row = db_fetch_array($result);
@@ -218,25 +146,23 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
             $row = db_fetch_array($result);
             $jr_es = $row[0];
             if ($ex_som == 0 && $ex_germ == 0 && $wg_som == 0 && $wg_germ == 0 && $tcga_es == 0 && $jr_es == 0) {
-                $es = "select count(*) from exome_somatic where sample_id = ?" . DB_CI;
-                $eg = "select count(*) from exome_germline where sample_id = ?" . DB_CI;
-                $ws = "select count(*) from wg_somatic where sample_id = ?" . DB_CI;
-                $wg = "select count(*) from wg_germline where sample_id = ?" . DB_CI;
-                $tcga = "select count(*) from es_tcga where tumor_sample_barcode = ?" . DB_CI;
-                $esj = "select count(*) from es_journal where tumor_sample_barcode = ?" . DB_CI;
-
-                $es1 = "select esm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from exome_somatic where sample_id = ?" . DB_CI;
-                $eg1 = "select egm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from exome_germline where sample_id = ?" . DB_CI;
-                $ws1 = "select wsm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from wg_somatic where sample_id = ?" . DB_CI;
-                $wg1 = "select wgm_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,sample_id,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from wg_germline where sample_id = ?" . DB_CI;
-
-                $tcga1 = "select tcga_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,tumor_sample_barcode,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from es_tcga where tumor_sample_barcode = ?" . DB_CI;
-                $esj1 = "select esj_id,gene,entrez_gene_id,ncbi_build,chrom,start,end,variant_class,variant_type,ref_allele,tumor_seq_allele2,dbsnp_rs,tumor_sample_barcode,genome_change,annotation_transcript,transcript_strand,transcript_exon,transcript_position,cDNA_change,codon_change,protein_change,disease,reference_url,reference from es_journal where tumor_sample_barcode = ?" . DB_CI;
+                $sample_overrides = array();
+                foreach (dbgenvoc_search_tables() as $tbl => $info) {
+                    $sample_overrides[$tbl] = $info['sample'] . ' = ?' . DB_CI;
+                }
+                $Qs = dbgenvoc_search_queries($where_sql, DB_CI, $sample_overrides);
+                $es = $Qs['exome_somatic']['count'];   $es1 = $Qs['exome_somatic']['select'];
+                $eg = $Qs['exome_germline']['count'];  $eg1 = $Qs['exome_germline']['select'];
+                $ws = $Qs['wg_somatic']['count'];      $ws1 = $Qs['wg_somatic']['select'];
+                $wg = $Qs['wg_germline']['count'];     $wg1 = $Qs['wg_germline']['select'];
+                $tcga = $Qs['es_tcga']['count'];       $tcga1 = $Qs['es_tcga']['select'];
+                $esj = $Qs['es_journal']['count'];     $esj1 = $Qs['es_journal']['select'];
 
                 $samplegraph = 1;
             }
 
         }
+
 
         //b: (counts were already computed above for single-gene searches;
         // only run them again for region/multi-gene searches or after the
