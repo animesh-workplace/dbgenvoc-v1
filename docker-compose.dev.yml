@@ -1,0 +1,19 @@
+# Development overlay for dbGENVOC: instant code reload, no image rebuild.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#   (or: pixi run portal-up dbgenvoc_v1 --dev   from the research-nibmg repo)
+#
+# Base compose already bind-mounts ./app:/app:ro. The ONLY thing stopping
+# live edits was opcache.validate_timestamps=0 baked into the image's
+# dbgenvoc.ini; this overlay mounts a last-wins conf.d override that
+# revalidates the opcache on every request.
+#
+# Never use this overlay in production: display_errors=On leaks paths and
+# source context to visitors, and revalidation costs a stat() per request.
+# Rebuild the image only for Dockerfile / extension / dependency changes:
+#   docker compose build app
+
+services:
+  app:
+    volumes:
+      - ./docker/php-dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
