@@ -42,6 +42,10 @@ bots:
     user_agent_regex: '(?i)(googlebot|bingbot|duckduckbot|applebot|slurp)'
     action: ALLOW
 
+  - name: allow-social-preview-bots
+    user_agent_regex: '(?i)(facebookexternalhit|whatsapp|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterest|skypeuripreview|embedly|mastodon|bluesky)'
+    action: ALLOW
+
   - name: challenge-all-default-deny
     path_regex: ^/
     action: CHALLENGE
