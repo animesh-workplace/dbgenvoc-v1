@@ -135,12 +135,18 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
                 ------------------------
                 </p>
                 <p style="color:#888">This is an auto generated email.</p>';
+            // Flush the redirect to the browser immediately so slow/blocked
+            // outbound SMTP never leaves the applicant hanging on submit.
+            header("location: /dbgenvoc/auth/register-success.php");
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            }
+
             send_dac_email('dbGENVOC data access request - ' . $name, $dac_body, $email);
 
             // Acknowledge the applicant.
             send_applicant_confirmation($email, $name);
-
-            sleep(1);
+            exit;
 
             //shell_exec("python3 /home/sanchari/only_mail_service/send_mail_daco.py --message '{\"username\": \"L_$name\", \"email\": \"$email\", \"designation\": \"$designation\", \"affiliation\": \"$affiliation\", \"phone\": \"$phone\", \"research\": \"$research\"}'");
 
@@ -238,7 +244,7 @@ try {
                  $captcha_err= "Please enter valid captcha";
         }
 
-        db_close();
+        db_close($user_db);
 }
 
 

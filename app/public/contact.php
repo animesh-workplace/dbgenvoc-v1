@@ -68,9 +68,14 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
                         Feedback: ' . htmlspecialchars($feedback) . '<br>
                         ------------------------
                         ';
+                // Flush the redirect to the browser immediately so slow/blocked
+                // outbound SMTP never leaves the user hanging on form submit.
+                header("location: /dbgenvoc/contact.php?sent=1");
+                if (function_exists('fastcgi_finish_request')) {
+                    fastcgi_finish_request();
+                }
                 send_dac_email('dbGENVOC feedback', $message, $email);
-        header("location: /dbgenvoc/contact.php");
-        exit;
+                exit;
             }
         } else{
                         echo "Something went wrong. Please try again later.";
@@ -81,7 +86,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
                 $captcha_err= "Please enter valid captcha";
         }
 
-        db_close();
+        db_close($user_db);
 }
 
 
@@ -185,6 +190,9 @@ if(!empty($_SESSION["loggedin"])){
 <hr>
 <div class="container wrapper">
 <h2 class="h4">Feedback for dbGENVOC</h2>
+<?php if (isset($_GET['sent']) && $_GET['sent'] === '1'): ?>
+<div class="alert alert-success" role="alert">Thank you! Your feedback has been submitted.</div>
+<?php endif; ?>
 </div>
 
 <div class="container wrapper">
@@ -203,6 +211,7 @@ if(!empty($_SESSION["loggedin"])){
     <div class="form-group <?php echo (!empty($feedbackErr)) ? 'has-error' : ''; ?>">
             <label>Please provide your suggestions to improve dbGENVOC</label>
             <textarea name="feedback" class="form-control" rows="9" cols="200" wrap="hard"><?php echo htmlspecialchars($feedback, ENT_QUOTES, 'UTF-8'); ?></textarea>
+            <span class="help-block" style="color:red;"><?php echo htmlspecialchars($feedbackErr, ENT_QUOTES, 'UTF-8'); ?></span>
         </div>
      <div class="form-group <?php echo (!empty($captcha_err)) ? 'has-error' : ''; ?>">
             <label>Enter the text as shown below<font color="red">*</font></label>

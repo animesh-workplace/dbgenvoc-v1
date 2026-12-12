@@ -28,6 +28,7 @@ function dbgenvoc_mailer()
     $mailer->Password = GMAIL_APP_PASSWORD;
     $mailer->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
     $mailer->Port = 587;
+    $mailer->Timeout = 10;
     $mailer->CharSet = 'UTF-8';
     $mailer->setFrom(GMAIL_USERNAME, GMAIL_FROM_NAME);
     return $mailer;

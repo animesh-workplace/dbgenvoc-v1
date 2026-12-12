@@ -127,7 +127,7 @@ function db_free_result($stmt)
 }
 
 /** mysqli_close() equivalent: releases the shared connection. */
-function db_close(&$pdo)
+function db_close(&$pdo = null)
 {
     $pdo = null;
 }

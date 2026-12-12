@@ -37,8 +37,12 @@ bots:
     path_regex: ^/dbgenvoc/api/search-(genes|pathways)\.php$
     action: ALLOW
 
+  - name: allow-captcha-image
+    path_regex: ^/dbgenvoc/auth/captcha\.php$
+    action: ALLOW
+
   - name: challenge-auth-api
-    path_regex: ^/dbgenvoc/(auth/|api/|results\.php)
+    path_regex: ^/dbgenvoc/(auth/|api/|results\.php|contact\.php)
     action: CHALLENGE
     difficulty: 5
 
