@@ -7,17 +7,18 @@ set -euo pipefail
 # automatically on rootless Podman.
 #
 # Usage:
-#   ./scripts/manage.sh up [--build] [--force-recreate]
-#   ./scripts/manage.sh down
-#   ./scripts/manage.sh restart
-#   ./scripts/manage.sh status
-#   ./scripts/manage.sh logs [service]
-#   ./scripts/manage.sh validate
+#   ./scripts/manage.sh up [--dev] [--build] [--force-recreate]
+#   ./scripts/manage.sh down [--dev]
+#   ./scripts/manage.sh restart [--dev]
+#   ./scripts/manage.sh status [--dev]
+#   ./scripts/manage.sh logs [--dev] [service]
+#   ./scripts/manage.sh validate [--dev]
 #   ./scripts/manage.sh sync [PORTALS_D_DIR] [MAINTENANCE_DIR]
 #   ./scripts/manage.sh check [--strict]
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSE_BASE="$ROOT_DIR/docker-compose.yml"
+COMPOSE_DEV="$ROOT_DIR/docker-compose.dev.yml"
 COMPOSE_PODMAN="$ROOT_DIR/docker-compose.podman.yml"
 ENV_FILE="$ROOT_DIR/.env"
 ENV_EXAMPLE="$ROOT_DIR/.env.example"
@@ -25,8 +26,10 @@ ENV_EXAMPLE="$ROOT_DIR/.env.example"
 RUNTIME=""
 CONTAINER_CLI=""
 IS_ROOTLESS_PODMAN=false
+DEV_MODE=false
 COMPOSE_CMD=()
 COMPOSE_ARGS=()
+REMAINING_ARGS=()
 
 read_env_var() {
   local key="$1"
@@ -176,6 +179,9 @@ init_compose_args() {
   [[ -f "$env_src" ]] || env_src="$ENV_EXAMPLE"
 
   COMPOSE_ARGS=(--env-file "$env_src" -f "$COMPOSE_BASE")
+  if [[ "$DEV_MODE" == true && -f "$COMPOSE_DEV" ]]; then
+    COMPOSE_ARGS+=(-f "$COMPOSE_DEV")
+  fi
   if [[ "$IS_ROOTLESS_PODMAN" == true && -f "$COMPOSE_PODMAN" ]]; then
     COMPOSE_ARGS+=(-f "$COMPOSE_PODMAN")
   fi
@@ -204,6 +210,15 @@ ensure_dirs() {
 
 cmd="${1:-help}"
 shift || true
+
+for arg in "$@"; do
+  if [[ "$arg" == "--dev" ]]; then
+    DEV_MODE=true
+  else
+    REMAINING_ARGS+=("$arg")
+  fi
+done
+set -- ${REMAINING_ARGS[@]+"${REMAINING_ARGS[@]}"}
 
 case "$cmd" in
   up)

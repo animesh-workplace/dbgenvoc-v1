@@ -8,9 +8,11 @@ if (isset($_SESSION["loggedin"]) && $_SESSION["loggedin"] === true) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Registration Request</title>
+<?php
+$page_title = 'Registration Request | dbGENVOC - Database of Genomic Variants of Oral Cancer';
+$page_robots = 'noindex, nofollow';
+require __DIR__ . '/../../src/partials/seo-head.php';
+?>
     <link rel="stylesheet" href="/dbgenvoc/assets/css/vendor/bootstrap.min.css">
     <script src="/dbgenvoc/assets/js/vendor/jquery.min.js"></script>
     <script src="/dbgenvoc/assets/js/vendor/popper.min.js"></script>

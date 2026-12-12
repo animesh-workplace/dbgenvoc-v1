@@ -26,6 +26,9 @@ services:
       GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
       GMAIL_FROM_NAME: ${GMAIL_FROM_NAME:-dbGENVOC}
       DAC_EMAIL: ${DAC_EMAIL:-dbgenvoc-daco@nibmg.ac.in}
+      # Rybbit analytics (optional; set RYBBIT_SITE_ID in .env to enable)
+      RYBBIT_SITE_ID: ${RYBBIT_SITE_ID:-}
+      RYBBIT_SCRIPT_URL: ${RYBBIT_SCRIPT_URL:-/analytics/api/script.js}
     volumes:
       # Immutable 5.5 GB genomic reference database (read-only mount).
       - ./data/dbgenvoc.sqlite:/data-ro/dbgenvoc.sqlite:ro
@@ -58,14 +61,14 @@ services:
     pids_limit: 64
     ports:
       # Bind strictly to loopback so port 8080 is not exposed on public NICs.
-      - "127.0.0.1:${HTTP_PORT:-8080}:8923"
+      - "127.0.0.1:${HTTP_PORT:-8000}:8923"
     environment:
       BIND: ":8923"
       TARGET: "http://nginx:8080"
       BASE_PREFIX: "${ANUBIS_BASE_PREFIX:-/dbgenvoc}"
       STRIP_BASE_PREFIX: "false"
       DIFFICULTY: "${ANUBIS_DIFFICULTY:-4}"
-      SERVE_ROBOTS_TXT: "${ANUBIS_SERVE_ROBOTS_TXT:-true}"
+      SERVE_ROBOTS_TXT: "${ANUBIS_SERVE_ROBOTS_TXT:-false}"
       OG_PASSTHROUGH: "${ANUBIS_OG_PASSTHROUGH:-true}"
       COOKIE_EXPIRATION_TIME: "${ANUBIS_COOKIE_EXPIRATION_TIME:-168h}"
       COOKIE_DOMAIN: "${ANUBIS_COOKIE_DOMAIN:-}"

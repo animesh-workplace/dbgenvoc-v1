@@ -99,16 +99,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>dbGENVOC Login</title>
+<?php
+$page_title = 'Login | dbGENVOC - Database of Genomic Variants of Oral Cancer';
+$page_robots = 'noindex, nofollow';
+require __DIR__ . '/../../src/partials/seo-head.php';
+?>
     <link rel="stylesheet" href="/dbgenvoc/assets/css/vendor/bootstrap.min.css">
     <script src="/dbgenvoc/assets/js/vendor/jquery.min.js"></script>
     <script src="/dbgenvoc/assets/js/vendor/popper.min.js"></script>
     <script src="/dbgenvoc/assets/js/vendor/bootstrap.min.js"></script>
-    <script async defer data-website-id="7f9bae7a-c618-4f0f-8005-d349a56e8fed"
-        src="https://research.nibmg.ac.in/umami/script.js"></script>
 
 </head>
 
@@ -196,7 +195,7 @@ Oral Cancer Variants Database
             </div>
             <div class="form-group <?php echo (!empty($captcha_err)) ? 'has-error' : ''; ?>">
                 <label>Enter the text as shown below<font color="red">*</font></label>
-                <br><img src="/dbgenvoc/auth/captcha.php" /> <br> <input type="text" autocomplete="off" name="captcha"
+                <br><img src="/dbgenvoc/auth/captcha.php" alt="CAPTCHA verification code" /> <br> <input type="text" autocomplete="off" name="captcha"
                     class="form-control">
                 <!--      <br><img src="captcha-test.php" /> <input type="text" autocomplete="off" name="captcha" class="form-control"> -->
                 <span class="help-block" style="color:red; font-weight:bold"><?php echo $captcha_err; ?></span>

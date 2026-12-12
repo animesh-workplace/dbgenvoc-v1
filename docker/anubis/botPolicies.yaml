@@ -17,14 +17,30 @@ bots:
     path_regex: ^/dbgenvoc/api/health\.php$
     action: ALLOW
 
+  - name: allow-static-assets
+    path_regex: ^/dbgenvoc/assets/
+    action: ALLOW
+
+  - name: allow-robots-and-sitemap
+    path_regex: ^/dbgenvoc/(robots\.txt|sitemap\.xml)$
+    action: ALLOW
+
   - name: deny-ai-crawlers-and-cli
     user_agent_regex: '(?i)(gptbot|claudebot|claude-web|anthropic-ai|bytespider|ccbot|google-extended|applebot-extended|perplexitybot|amazonbot|meta-externalagent|facebookbot|omgili|yandexbot|petalbot|scrapy|python-requests|python-urllib|curl/|wget|httpclient|go-http-client|java/|libwww|okhttp)'
     action: DENY
+
+  - name: allow-autocomplete-api
+    path_regex: ^/dbgenvoc/api/search-(genes|pathways)\.php$
+    action: ALLOW
 
   - name: challenge-auth-api
     path_regex: ^/dbgenvoc/(auth/|api/|results\.php)
     action: CHALLENGE
     difficulty: 5
+
+  - name: allow-search-crawlers-public-pages
+    user_agent_regex: '(?i)(googlebot|bingbot|duckduckbot|applebot|slurp)'
+    action: ALLOW
 
   - name: challenge-all-default-deny
     path_regex: ^/

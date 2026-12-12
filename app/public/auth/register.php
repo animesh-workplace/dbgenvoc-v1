@@ -253,14 +253,15 @@ function test_input($data) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>dbGENVOC Sign Up</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php
+$page_title = 'Sign Up | dbGENVOC - Database of Genomic Variants of Oral Cancer';
+$page_robots = 'noindex, nofollow';
+require __DIR__ . '/../../src/partials/seo-head.php';
+?>
         <link rel="stylesheet" href="/dbgenvoc/assets/css/vendor/bootstrap.min.css">
         <script src="/dbgenvoc/assets/js/vendor/jquery.min.js"></script>
         <script src="/dbgenvoc/assets/js/vendor/popper.min.js"></script>
     <script src="/dbgenvoc/assets/js/vendor/bootstrap.min.js"></script>
-<script async defer data-website-id="7f9bae7a-c618-4f0f-8005-d349a56e8fed" src="https://research.nibmg.ac.in/umami/script.js"></script>
 
 </head>
 <body>
@@ -363,7 +364,7 @@ Data on somatic variants are freely accessible.
             </div>
         <div class="form-group <?php echo (!empty($captcha_err)) ? 'has-error' : ''; ?>">
                 <label>Enter the text as shown below<font color="red">*</font></label>
-                <img src="/dbgenvoc/auth/captcha.php" /> <input type="text" name="captcha" class="form-control">
+                <img src="/dbgenvoc/auth/captcha.php" alt="CAPTCHA verification code" /> <input type="text" name="captcha" class="form-control">
                 <span class="help-block" style="color:red;font-weight:bold"><?php echo $captcha_err; ?></span>
             </div>
     <div class="form-group">

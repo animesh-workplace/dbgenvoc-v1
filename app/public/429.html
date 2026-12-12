@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Too Many Requests | dbGENVOC - BRIC-NIBMG</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #f5f8fb;
+            color: #1f2937;
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            max-width: 520px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #d7e2ec;
+            border-top: 5px solid #5DADE2;
+            border-radius: 8px;
+            padding: 28px 30px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+        .badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #0b5394;
+            background: #e8f4fc;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        h1 {
+            margin: 0 0 10px;
+            font-size: 22px;
+            line-height: 1.3;
+        }
+        p {
+            margin: 0 0 14px;
+            font-size: 15px;
+            line-height: 1.55;
+            color: #4b5563;
+        }
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        a.btn {
+            display: inline-block;
+            text-decoration: none;
+            background: #5DADE2;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 9px 16px;
+            border-radius: 5px;
+        }
+        a.btn:hover {
+            background: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <span class="badge">HTTP 429 &middot; Rate Limit Reached</span>
+        <h1>Slow down &mdash; too many search requests</h1>
+        <p>
+            To keep <strong>dbGENVOC</strong> responsive for all researchers and prevent automated scraping,
+            search queries are limited to <strong>12 requests per minute</strong>.
+        </p>
+        <p>
+            Please wait <strong>about 30 seconds</strong> before submitting another search.
+        </p>
+        <div class="actions">
+            <a class="btn" href="/dbgenvoc/">Return to dbGENVOC Home</a>
+        </div>
+    </main>
+</body>
+</html>

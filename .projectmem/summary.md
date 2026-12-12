@@ -1,36 +1,40 @@
-# projectmem - dbgenvoc-v1
+# projectmem - dbgenvoc_v1
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-12_
 
 ## Project purpose
 Add your description here
 
 ## Recent issues
+- [DONE] #0012 Clicking Return to previous page or browser Back on results.php triggered Confirm Form Resubmission because Exome/Whole Genome tab buttons used POST [app/public/results.php] (fixed)
+- [DONE] #0011 Whole Genome Somatic (POST wsm) on results.php returned empty when user had no prior PHPSESSID session, and wf_som() read undefined $row['tumor_sample_barcode'] instead of sample_id [app/public/results.php] (fixed)
+- [DONE] #0010 Registration/contact forms could mail-bomb DAC/applicants after solving Anubis PoW; CAPTCHA used str_shuffle without rotation/noise; legacy plaintext passwords in users_request [app/src/ratelimit.php] (fixed)
+- [DONE] #0009 chr10/chr20 region searches failed due to chr[1-9XY]+ regex; 12 hand-pasted SQL queries duplicated in results.php [app/src/search_parser.php] (fixed)
 - [DONE] #0008 Gatus health check for dbGENVOC failed in prod HTTPS mode: probing http://host.docker.internal/dbgenvoc/api/health.php redirected to https://host.docker.internal/... and failed TLS cert verification (cert is for research.nibmg.ac.in, not host.docker.internal) [../infra/gatus-config.yaml] (fixed)
 - [DONE] #0007 dbGENVOC v1 was not running and failed to link via outer nibmg-nginx: containers were stopped (raw docker CLI fails with API v1.41 vs min v1.44 against Podman 4.9.3) and outer Nginx dbgenvoc.conf still pointed to stale port 127.0.0.1:8080 instead of .env HTTP_PORT=8000 [.env] (fixed)
 - [DONE] #0006 Rootless Podman nginx failed with chown('/var/cache/nginx/client_temp', 101) Operation not permitted when NGINX_UID=0 and Permission denied when NGINX_UID=1000 without keep-id [docker-compose.podman.yml] (fixed)
 - [DONE] #0005 Rootless nginx failed with Permission denied on /var/cache/nginx/client_temp and /var/log/nginx/error.log on fresh/prod servers when bind mounts were root-owned or UID differed [docker-compose.yml] (fixed)
 - [DONE] #0004 Production docker compose up failed with: container dbgenvoc-app had unexpected health status "" when built with docker-container/OCI driver [docker-compose.yml] (fixed)
 - [DONE] #0003 Semgrep + Trivy security audit findings: unescaped form/banner outputs, unescaped json_encode() script embeds, missing exit after redirects, and root PHP-FPM container [app/public/results.php] (fixed)
-- [DONE] #0002 Broken ../../dbcares form actions, session_start() after output, and dead temp.png write in captcha [app/public/contact.php] (fixed)
-- [DONE] #0001 Missing PHPMailer require_once, missing Throwable catch, and legacy verification URL in registration [app/src/mailer.php] (fixed)
+- ...and 2 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
-- Shared PDO DB layer in app/src/db.php and app/src/config.php; bind-mount ./app into both app and nginx containers with /var/www/html/dbgenvoc symlink [app/src/db.php]
-- Database split into data/dbgenvoc.sqlite (genomic data) and data/users.sqlite (users/auth) with WAL mode and COLLATE NOCASE indexes [schema/dbgenvoc_sqlite.sql]
-- Folder & Webroot Structure: Reorganized dbgenvoc/ into app/public/ (Nginx webroot) and app/src/ + app/vendor/ (outside webroot); removed old/ archive, duplicate jQuery/lodash copies, and legacy config1.php/jscss.php/css-barplot.php; kept Patient ID search commented out in app/public/index.php... [app/public/index.php]
-- D3 Chart Generalization: Consolidated 20 duplicated D3 chart scripts into 5 parameterized modules in app/public/assets/js/charts/ (dom-helpers.js, snv-class.js, variant-type.js, variant-class.js, lollipop.js) and removed all console.* debug calls. [app/public/assets/js/charts/]
-- SQLite-Only Deployment: Removed the optional MySQL service/profile and MySQL env vars from .env, .env.example, docker-compose.yml, and README.md; kept read-only /data-ro/dbgenvoc.sqlite and writable /data-rw/users.sqlite. [docker-compose.yml]
-- Multi-Layer Caching: Enabled PHP OPcache (validate_timestamps=0), SQLite read-only PRAGMAs (temp_store=MEMORY, 64 MB cache_size, 256 MB mmap_size) in app/src/db.php, and persistent Nginx FastCGI cache (nginx-cache volume, 30d TTL, bypassed for POST and PHPSESSID). [app/src/db.php]
-- Security Hardening: Added moderate per-IP Nginx rate limiting (30r/m auth/contact, 60r/m results), CSP & Permissions-Policy headers, self-hosted jszip.min.js (no external CDN scripts), CSRF tokens (app/src/csrf.php) on all auth/contact forms, h() HTML escaping in app/public/results.php, pinned... [docker/nginx/default.conf]
-- Containers, Monitoring & Legacy Redirects: Named containers dbgenvoc-app, dbgenvoc-nginx, dbgenvoc-anubis; added app/public/api/health.php for Gatus/Uptime Kuma; added 301 redirects in docker/nginx/default.conf for legacy URLs (home.php, result.php, login.php, register.php, reset-password1.php... [docker-compose.yml]
-- Container & Query Hardening: Switched PHP-FPM in Dockerfile to non-root USER www-data with HEALTHCHECK probing 127.0.0.1:9000; capped multi-gene IN (...) queries in app/public/results.php at 600 genes. [Dockerfile]
-- Host Nginx Maintenance Banner & Auto-Fallback: Added self-contained HTTP 503 docker/nginx/maintenance.html (dark/light toggle, inline SVG lollipop track) and configured docker/nginx/host-nginx-snippet.conf with proxy_intercept_errors on, error_page 502 503 504 =503 @dbgenvoc_maintenance... [docker/nginx/host-nginx-snippet.conf]
+- ...10 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
 - Upgraded Nginx image from nginx:1.27-alpine to nginx:1.30-alpine (patched stable branch for November 2026 NGINX2Root CVEs including CVE-2026-123007/CVE-2026-123633), bind-mounted FastCGI cache and access/error logs to ./data/nginx-cache and ./data/nginx-logs, aligned host nginx... [docker-compose.yml]
 - Named isolated Docker network dbgenvoc-network in docker-compose.yml and scoped PHP session.cookie_path=/dbgenvoc/ in Dockerfile to prevent cookie/network cross-talk with other portals on the same domain. [docker-compose.yml]
 - Parameterized docker/nginx/host-nginx-snippet.conf with ${HTTP_PORT} and added scripts/sync-host-nginx.sh to render dbgenvoc.conf from .env via envsubst '${HTTP_PORT}' and copy maintenance.html. [scripts/sync-host-nginx.sh]
 - Switched dbgenvoc-nginx to rootless Nginx (fibroscape pattern): user ${NGINX_UID:-1000}:${NGINX_GID:-1000}, listen 8080, cap_drop ALL with zero cap_add, custom docker/nginx/nginx.conf (pid /tmp/nginx.pid), and re-owned data/nginx-cache and data/nginx-logs to 1000:1000. [docker-compose.yml]
 - Added scripts/manage.sh matching parent infra/manage.sh runtime auto-detection (Docker, Podman, podman-docker, podman.socket, Compose v2), automatically applying docker-compose.podman.yml on rootless Podman and resolving non-zero NGINX_UID/NGINX_GID. [scripts/manage.sh]
+- Anubis Bot Policy (docker/anubis/botPolicies.yaml): DENY known AI/CLI scrapers (GPTBot, ClaudeBot, Bytespider, CCBot, curl, python-requests, etc.), enable dnsbl: true, difficulty 5 on auth/api/results (4 elsewhere), and ALLOW /dbgenvoc/api/health.php and /dbgenvoc/assets/. [docker/anubis/botPolicies.yaml]
+- Dev Instant Reload (docker-compose.dev.yml + docker/php-dev.ini): Mount zz-dev.ini (opcache.validate_timestamps=1, revalidate_freq=0, display_errors=On) for <=1s code reload without rebuilds (never use in production). [docker-compose.dev.yml]
+- Default HTTP_PORT changed from 8080 to 8000 (.env.example, docker-compose.yml) and CSP updated in docker/nginx/default.conf with 'unsafe-eval' in script-src for lodash/DataTables. [docker-compose.yml]
+- SEO & Analytics Cleanup: Removed deprecated Umami JS from all 7 PHP pages; disabled Anubis SERVE_ROBOTS_TXT and added allow-robots-and-sitemap + Googlebot/Bingbot public-page rules in botPolicies.yaml; added app/public/robots.txt and app/public/sitemap.xml with explicit Nginx locations; added... [app/public/index.php]
+- Centralized <head> SEO, Open Graph, og:image, Twitter Card, and Rybbit analytics (RYBBIT_SITE_ID / RYBBIT_SCRIPT_URL) in app/src/partials/seo-head.php; standardized page titles across index.php ('dbGENVOC - Database of Genomic Variants of Oral Cancer | BRIC-NIBMG'), results.php ('Results |... [app/src/partials/seo-head.php]
+- Tightened results.php rate limit in docker/nginx/default.conf from 60r/m (burst=30) to 12r/m (burst=6 nodelay, ~5s/token, ~30s full drain) and added custom self-contained HTTP 429 page at app/public/429.html with Retry-After: 30. [docker/nginx/default.conf]
+- Allowed /dbgenvoc/api/search-genes.php and search-pathways.php in docker/anubis/botPolicies.yaml (after deny-ai-crawlers-and-cli, before challenge-auth-api) so browser jQuery $.get() autocomplete does not receive Anubis PoW challenge HTML. [docker/anubis/botPolicies.yaml]
+- Updated dev mode (docker-compose.dev.yml, docker/nginx/dev-nocache.inc, docker/nginx/default.conf, scripts/manage.sh --dev) to bypass Nginx FastCGI cache and 30d static asset browser cache, set Anubis plain-HTTP cookie flags in dev, and revalidate PHP OPcache on every request so edits appear... [docker-compose.dev.yml]
+- Fixed 0700->0644 permissions on newly added favicon/manifest/og-image files in app/public/assets/img/, fixed icon paths in site.webmanifest to /dbgenvoc/assets/img/..., added ico|webp|webmanifest to docker/nginx/default.conf static regex, and wired light/dark favicons (favicon.png +... [app/src/partials/seo-head.php]
+- Upgraded Schema.org JSON-LD in app/public/index.php to a @graph of WebSite (with SearchAction EntryPoint), Organization (BRIC-NIBMG), and Dataset (DOI sameAs/identifier, keywords, measurementTechnique, variableMeasured, and ScholarlyArticle citation).
 
 ## Notes
 - v1.0 (2026-11-18): Initial maintained release — cleaned 213->81 files (old/ archived), added PDO layer, prepared statements, PHPMailer Gmail SMTP, Docker + SQLite [CHANGELOG.md]
@@ -43,24 +47,24 @@ Add your description here
 ## Key files
 - `docker-compose.yml`
 - `app/public/results.php`
+- `results.php`
+- `docker/nginx/default.conf`
 - `docker-compose.podman.yml`
-- `CHANGELOG.md`
-- `dbgenvoc.conf`
 - `scripts/manage.sh`
+- `CHANGELOG.md`
+- `app/public/index.php`
+- `dbgenvoc.conf`
 - `infra/manage.sh`
 - `app/src/db.php`
 - `import_from_mysql.py`
-- `docker/nginx/default.conf`
-- `register.php`
 - `login.php`
+- `register.php`
 - `app/src/mailer.php`
 - `app/public/contact.php`
-- `results.php`
+- `auth/captcha.php`
+- `contact.php`
+- `register.php/contact.php`
 - `docker/nginx/host-nginx-snippet.conf`
-- `docker/nginx/nginx.conf`
-- `./scripts/manage.sh`
-- `../infra/gatus-config.yaml`
-- `app/src/config.php`
 
 ## Open questions
 - None logged yet.

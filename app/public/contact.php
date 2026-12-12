@@ -95,17 +95,16 @@ function test_input($data) {
 
 <html lang="en">
 <head>
- <title>dbGENVOC Contact</title>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php
+$page_title = 'Contact | dbGENVOC - Database of Genomic Variants of Oral Cancer';
+$page_description = 'Contact the dbGENVOC team at BRIC-NIBMG or submit feedback about the oral cancer genomic variants database.';
+$page_canonical = 'https://research.nibmg.ac.in/dbgenvoc/contact.php';
+require __DIR__ . '/../src/partials/seo-head.php';
+?>
   <link rel="stylesheet" href="/dbgenvoc/assets/css/vendor/bootstrap.min.css">
  <script src="/dbgenvoc/assets/js/vendor/jquery.min.js"></script>
  <script src="/dbgenvoc/assets/js/vendor/popper.min.js"></script>
 <script src="/dbgenvoc/assets/js/vendor/bootstrap.min.js"></script>
-
-
-<script async defer data-website-id="7f9bae7a-c618-4f0f-8005-d349a56e8fed" src="https://research.nibmg.ac.in/umami/script.js"></script>
-
 </head>
 
 <body>
@@ -115,7 +114,7 @@ function test_input($data) {
 Oral Cancer Variants Database
 </a>-->
 <a class="navbar-brand font-weight-bold" href="/dbgenvoc/" >
- <img src="/dbgenvoc/assets/img/dbgenvoc.png" alt="logo" style="width:500px;">
+ <img src="/dbgenvoc/assets/img/dbgenvoc.png" alt="dbGENVOC logo" style="width:500px;">
 </a>
 <!--<h4><b>Oral Cancer Variants Database</b></h4>-->
 
@@ -149,7 +148,7 @@ if(!empty($_SESSION["loggedin"])){
 </ul>
 </div>
 <a class="navbar-brand" href="https://www.nibmg.ac.in" target="_blank">
- <img src="/dbgenvoc/assets/img/nibmg.png" alt="logo" style="width:100px;">
+ <img src="/dbgenvoc/assets/img/nibmg.png" alt="NIBMG logo" style="width:100px;">
 </a>
 
 </nav>
@@ -164,7 +163,7 @@ if(!empty($_SESSION["loggedin"])){
         </style>
 
 <div class="container wrapper">
-<h3>Contact Details</h3>
+<h1 class="h3">Contact Details</h1>
 </div>
 <div class="container wrapper">
 <div class="row">
@@ -185,7 +184,7 @@ if(!empty($_SESSION["loggedin"])){
 <!--Feedback section-->
 <hr>
 <div class="container wrapper">
-<h4>Feedback for dbGENVOC</h4>
+<h2 class="h4">Feedback for dbGENVOC</h2>
 </div>
 
 <div class="container wrapper">
@@ -208,7 +207,7 @@ if(!empty($_SESSION["loggedin"])){
      <div class="form-group <?php echo (!empty($captcha_err)) ? 'has-error' : ''; ?>">
             <label>Enter the text as shown below<font color="red">*</font></label>
             <!--img src="captcha-test.php" /> <input type="text" name="captcha" class="form-control">-->
-            <img src="/dbgenvoc/auth/captcha.php" /> <input type="text" name="captcha" class="form-control">
+            <img src="/dbgenvoc/auth/captcha.php" alt="CAPTCHA verification code" /> <input type="text" name="captcha" class="form-control">
             <span class="help-block" style="color:red;font-weight:bold"><?php echo $captcha_err; ?></span>
             </div>
         <div class="form-group">

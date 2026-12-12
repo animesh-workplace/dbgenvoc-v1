@@ -19,9 +19,13 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
 <html lang="en">
 
 <head>
-    <title>dbGENVOC search result</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php
+$seo_raw_query = trim((string)($_GET['name'] ?? ''));
+$page_title = 'Results | dbGENVOC - Database of Genomic Variants of Oral Cancer';
+$page_description = 'Search somatic and germline oral cancer genomic variants by gene, genomic region, or pathway in dbGENVOC.';
+$page_robots = 'noindex, nofollow';
+require __DIR__ . '/../src/partials/seo-head.php';
+?>
     <?php require_once __DIR__ . "/../src/partials/head-assets.php"; ?>
     <script src="/dbgenvoc/assets/js/charts/dom-helpers.js"></script>
     <script src="/dbgenvoc/assets/js/charts/variant-class.js"></script>
@@ -34,9 +38,6 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
             $('[data-toggle="tooltip"]').tooltip();
         });
     </script>
-
-    <script async defer data-website-id="7f9bae7a-c618-4f0f-8005-d349a56e8fed"
-        src="https://research.nibmg.ac.in/umami/script.js"></script>
 </head>
 
 
@@ -46,7 +47,7 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
     <div class="container wrapper">
         <button onclick="history.go(-1);">Return to previous page</button>
     </div>
-    <h4 class="text-center">Search results</h4>
+    <h1 class="h4 text-center">Search results</h1>
     <br><br>
     <style>
         .row>div {
@@ -90,7 +91,7 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
     $end = "''";
     $other = "";
     $query_params = [];
-    if ($_SERVER["REQUEST_METHOD"] == "GET" || ($_SESSION["load"] ?? 0) == 1) {
+    if ($_SERVER["REQUEST_METHOD"] == "GET" || $_SERVER["REQUEST_METHOD"] == "POST" || ($_SESSION["load"] ?? 0) == 1) {
         $raw_name = trim((string)($_GET["name"] ?? ''), " ");
         $safe_name = htmlspecialchars($raw_name, ENT_QUOTES, 'UTF-8');
         $pattern = '/^[.:_\-0-9A-Za-zÁ-Úá-úàÀÜü\s\n,]+$/';
@@ -196,25 +197,31 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
         }
 
     }
+    $requested_tab = $_GET['tab'] ?? '';
+    if ($requested_tab === '' && array_key_exists('wsm', $_POST)) {
+        $requested_tab = 'wsm';
+    } elseif ($requested_tab === '' && array_key_exists('exsm', $_POST)) {
+        $requested_tab = 'exsm';
+    }
+    $has_exome_som = ($ex_som > 0 || $tcga_es > 0 || $jr_es > 0);
+    if ($requested_tab === '') {
+        $requested_tab = $has_exome_som ? 'exsm' : ($wg_som > 0 ? 'wsm' : '');
+    }
+
     echo "<div class='container'>
 <div class='row'>
 <div class='col bg-light'>
 <h6 class='align-self-center mt-0' style='text-align: center;padding-top: 7px;padding-bottom: 7px;'>Exome</h6>
 <div class='row'>
 <div class='col' style='text-align: center;padding-top: 7px;padding-bottom: 7px;'>";
-    if (($ex_som > 0 || $tcga_es > 0 || $jr_es > 0) && $_SERVER["REQUEST_METHOD"] == "GET") {
-        echo "<form method='post'><button type='submit' name='exsm' class='btn btn-outline-info active btn-sm'>Somatic</button></form>";
-        //echo "OCVDb:($ex_som hits); TCGA:($tcga_es hits)";
+    if ($has_exome_som && $requested_tab === 'exsm') {
+        echo "<form method='get' action='/dbgenvoc/results.php'><input type='hidden' name='name' value='" . $safe_name . "'><button type='submit' name='tab' value='exsm' class='btn btn-outline-info active btn-sm'>Somatic</button></form>";
         $table = "Exome Somatic";
         $sqltable = "exome_somatic";
-    } elseif (($ex_som > 0 || $tcga_es > 0 || $jr_es > 0) && array_key_exists('exsm', $_POST)) {
-        $table = "Exome Somatic";
-        $sqltable = "exome_somatic";
-        echo "<form method='post'><button type='submit' name='exsm' class='btn btn-outline-info active btn-sm'>Somatic</button></form>";
-    } elseif (($ex_som > 0 || $tcga_es > 0 || $jr_es > 0) && !($_SESSION["load"] ?? 0) == 0 && !array_key_exists('exsm', $_POST)) {
-        echo "<form method='post'><button type='submit' name='exsm' class='btn btn-outline-info btn-sm'>Somatic</button></form>";
+    } elseif ($has_exome_som) {
+        echo "<form method='get' action='/dbgenvoc/results.php'><input type='hidden' name='name' value='" . $safe_name . "'><button type='submit' name='tab' value='exsm' class='btn btn-outline-info btn-sm'>Somatic</button></form>";
     } else {
-        echo "<form method='post'><button type='submit' name='exsm' class='btn btn-light btn-sm' disabled>Somatic: no records found</button></form>";
+        echo "<button type='button' class='btn btn-light btn-sm' disabled>Somatic: no records found</button>";
     }
 
     //echo "</div>
@@ -288,22 +295,14 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
 <div class='row'>
 <div class='col' style='text-align: center;padding-top: 7px;padding-bottom: 7px;'>";
 
-    if ($wg_som > 0 && $ex_som == 0 && $ta_som == 0 && $tcga_es == 0 && $jr_es == 0 && $_SERVER["REQUEST_METHOD"] == "GET") {
-        echo "<form method='post'><button type='submit' name='wsm' class='btn btn-outline-info active btn-sm'>Somatic</button></form>";
+    if ($wg_som > 0 && $requested_tab === 'wsm') {
+        echo "<form method='get' action='/dbgenvoc/results.php'><input type='hidden' name='name' value='" . $safe_name . "'><button type='submit' name='tab' value='wsm' class='btn btn-outline-info active btn-sm'>Somatic</button></form>";
         $table = "Whole Genome Somatic";
         $sqltable = "wg_somatic";
-    }
-    //elseif($wg_som > 0 && $_SESSION["load"]==0)
-    elseif ($wg_som > 0 && $_SERVER["REQUEST_METHOD"] == "GET") {
-        echo "<form method='post'><button type='submit' name='wsm' class='btn btn-outline-info btn-sm'>Somatic</button></form>";
-    } elseif ($wg_som > 0 && array_key_exists('wsm', $_POST)) {
-        $table = "Whole Genome Somatic";
-        $sqltable = "wg_somatic_nibmg";
-        echo "<form method='post'><button type='submit' name='wsm' class='btn btn-outline-info active btn-sm'>Somatic</button></form>";
-    } elseif ($wg_som > 0 && !($_SESSION["load"] ?? 0) == 0 && !array_key_exists('wsm', $_POST)) {
-        echo "<form method='post'><button type='submit' name='wsm' class='btn btn-outline-info btn-sm'>Somatic</button></form>";
+    } elseif ($wg_som > 0) {
+        echo "<form method='get' action='/dbgenvoc/results.php'><input type='hidden' name='name' value='" . $safe_name . "'><button type='submit' name='tab' value='wsm' class='btn btn-outline-info btn-sm'>Somatic</button></form>";
     } else {
-        echo "<form method='post'><button type='submit' name='wsm' class='btn btn-light btn-sm' disabled>Somatic: no records found</button></form>";
+        echo "<button type='button' class='btn btn-light btn-sm' disabled>Somatic: no records found</button>";
     }
 
     //echo+ "</div>
@@ -940,7 +939,7 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
                     $json_array["ref_allele"][] = $row["ref_allele"];
                     $json_array["tumor_seq_allele2"][] = $row["tumor_seq_allele2"];
                     $json_array["dbsnp_rs"][] = $row["dbsnp_rs"];
-                    $json_array["tumor_sample_barcode"][] = $row["tumor_sample_barcode"];
+                    $json_array["tumor_sample_barcode"][] = $row["sample_id"] ?? $row["tumor_sample_barcode"] ?? '';
                     //$json_array["validation_status"][]=$row["validation_status"];
 //$json_array["validation_method"][]=$row["validation_method"];
                     $json_array["genome_change"][] = $row["genome_change"];
@@ -1180,7 +1179,7 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
                     $json_array["ref_allele"][] = $row["ref_allele"];
                     $json_array["tumor_seq_allele2"][] = $row["tumor_seq_allele2"];
                     $json_array["dbsnp_rs"][] = $row["dbsnp_rs"];
-                    $json_array["tumor_sample_barcode"][] = $row["tumor_sample_barcode"];
+                    $json_array["tumor_sample_barcode"][] = $row["sample_id"] ?? $row["tumor_sample_barcode"] ?? '';
                     //$json_array["validation_status"][]=$row["validation_status"];
 //$json_array["validation_method"][]=$row["validation_method"];
                     $json_array["genome_change"][] = $row["genome_change"];
@@ -1263,7 +1262,7 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
                     $json_array["ref_allele"][] = $row["ref_allele"];
                     $json_array["tumor_seq_allele2"][] = $row["tumor_seq_allele2"];
                     $json_array["dbsnp_rs"][] = $row["dbsnp_rs"];
-                    $json_array["tumor_sample_barcode"][] = $row["tumor_sample_barcode"];
+                    $json_array["tumor_sample_barcode"][] = $row["sample_id"] ?? $row["tumor_sample_barcode"] ?? '';
                     //$json_array["validation_status"][]=$row["validation_status"];
 //$json_array["validation_method"][]=$row["validation_method"];
                     $json_array["genome_change"][] = $row["genome_change"];
@@ -1346,7 +1345,7 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
                     $json_array["ref_allele"][] = $row["ref_allele"];
                     $json_array["tumor_seq_allele2"][] = $row["tumor_seq_allele2"];
                     $json_array["dbsnp_rs"][] = $row["dbsnp_rs"];
-                    $json_array["tumor_sample_barcode"][] = $row["tumor_sample_barcode"];
+                    $json_array["tumor_sample_barcode"][] = $row["sample_id"] ?? $row["tumor_sample_barcode"] ?? '';
                     $json_array["genome_change"][] = $row["genome_change"];
                     $json_array["annotation_transcript"][] = $row["annotation_transcript"];
                     $json_array["transcript_exon"][] = $row["transcript_exon"];
@@ -1419,7 +1418,7 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
                     $json_array["ref_allele"][] = $row["ref_allele"];
                     $json_array["tumor_seq_allele2"][] = $row["tumor_seq_allele2"];
                     $json_array["dbsnp_rs"][] = $row["dbsnp_rs"];
-                    $json_array["tumor_sample_barcode"][] = $row["tumor_sample_barcode"];
+                    $json_array["tumor_sample_barcode"][] = $row["sample_id"] ?? $row["tumor_sample_barcode"] ?? '';
                     $json_array["genome_change"][] = $row["genome_change"];
                     $json_array["annotation_transcript"][] = $row["annotation_transcript"];
                     $json_array["transcript_exon"][] = $row["transcript_exon"];
@@ -1509,7 +1508,7 @@ if (array_key_exists('exgm', $_POST) || array_key_exists('tgm', $_POST) || array
                     $json_array["ref_allele"][] = $row["ref_allele"];
                     $json_array["tumor_seq_allele2"][] = $row["tumor_seq_allele2"];
                     $json_array["dbsnp_rs"][] = $row["dbsnp_rs"];
-                    $json_array["tumor_sample_barcode"][] = $row["tumor_sample_barcode"];
+                    $json_array["tumor_sample_barcode"][] = $row["sample_id"] ?? $row["tumor_sample_barcode"] ?? '';
                     $json_array["genome_change"][] = $row["genome_change"];
                     $json_array["annotation_transcript"][] = $row["annotation_transcript"];
                     $json_array["transcript_exon"][] = $row["transcript_exon"];

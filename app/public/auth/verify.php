@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Verify</title>
+<?php
+$page_title = 'Verify Account | dbGENVOC - Database of Genomic Variants of Oral Cancer';
+$page_robots = 'noindex, nofollow';
+require __DIR__ . '/../../src/partials/seo-head.php';
+?>
     <link rel="stylesheet" href="/dbgenvoc/assets/css/vendor/bootstrap.min.css">
     <style type="text/css">
         body { font: 14px sans-serif; }

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /dbgenvoc/
+Allow: /dbgenvoc/help.php
+Allow: /dbgenvoc/contact.php
+Disallow: /dbgenvoc/results.php
+Disallow: /dbgenvoc/auth/
+Disallow: /dbgenvoc/api/
+
+Sitemap: https://research.nibmg.ac.in/dbgenvoc/sitemap.xml

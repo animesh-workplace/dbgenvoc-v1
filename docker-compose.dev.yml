@@ -1,15 +1,11 @@
-# Development overlay for dbGENVOC: instant code reload, no image rebuild.
+# Development overlay for dbGENVOC: instant code reload, no image rebuild,
+# and no Nginx FastCGI/asset caching so edits show up on browser refresh.
 #
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
-#   (or: pixi run portal-up dbgenvoc_v1 --dev   from the research-nibmg repo)
-#
-# Base compose already bind-mounts ./app:/app:ro. The ONLY thing stopping
-# live edits was opcache.validate_timestamps=0 baked into the image's
-# dbgenvoc.ini; this overlay mounts a last-wins conf.d override that
-# revalidates the opcache on every request.
+#   ./scripts/manage.sh up --dev
+#   # or: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 #
 # Never use this overlay in production: display_errors=On leaks paths and
-# source context to visitors, and revalidation costs a stat() per request.
+# source context to visitors, and revalidation + cache bypass add per-request cost.
 # Rebuild the image only for Dockerfile / extension / dependency changes:
 #   docker compose build app
 
@@ -17,3 +13,12 @@ services:
   app:
     volumes:
       - ./docker/php-dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
+
+  nginx:
+    volumes:
+      - ./docker/nginx/dev-nocache.inc:/etc/nginx/conf.d/dev-nocache.inc:ro
+
+  anubis:
+    environment:
+      COOKIE_SECURE: "false"
+      COOKIE_PARTITIONED: "false"
