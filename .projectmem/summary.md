@@ -1,4 +1,4 @@
-# projectmem - dbgenvoc_v1
+# projectmem - dbgenvoc-v1
 
 _Last updated: 2026-12-12_
 
@@ -19,10 +19,7 @@ Add your description here
 - ...and 2 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
-- ...10 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
-- Upgraded Nginx image from nginx:1.27-alpine to nginx:1.30-alpine (patched stable branch for November 2026 NGINX2Root CVEs including CVE-2026-123007/CVE-2026-123633), bind-mounted FastCGI cache and access/error logs to ./data/nginx-cache and ./data/nginx-logs, aligned host nginx... [docker-compose.yml]
-- Named isolated Docker network dbgenvoc-network in docker-compose.yml and scoped PHP session.cookie_path=/dbgenvoc/ in Dockerfile to prevent cookie/network cross-talk with other portals on the same domain. [docker-compose.yml]
-- Parameterized docker/nginx/host-nginx-snippet.conf with ${HTTP_PORT} and added scripts/sync-host-nginx.sh to render dbgenvoc.conf from .env via envsubst '${HTTP_PORT}' and copy maintenance.html. [scripts/sync-host-nginx.sh]
+- ...13 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
 - Switched dbgenvoc-nginx to rootless Nginx (fibroscape pattern): user ${NGINX_UID:-1000}:${NGINX_GID:-1000}, listen 8080, cap_drop ALL with zero cap_add, custom docker/nginx/nginx.conf (pid /tmp/nginx.pid), and re-owned data/nginx-cache and data/nginx-logs to 1000:1000. [docker-compose.yml]
 - Added scripts/manage.sh matching parent infra/manage.sh runtime auto-detection (Docker, Podman, podman-docker, podman.socket, Compose v2), automatically applying docker-compose.podman.yml on rootless Podman and resolving non-zero NGINX_UID/NGINX_GID. [scripts/manage.sh]
 - Anubis Bot Policy (docker/anubis/botPolicies.yaml): DENY known AI/CLI scrapers (GPTBot, ClaudeBot, Bytespider, CCBot, curl, python-requests, etc.), enable dnsbl: true, difficulty 5 on auth/api/results (4 elsewhere), and ALLOW /dbgenvoc/api/health.php and /dbgenvoc/assets/. [docker/anubis/botPolicies.yaml]
@@ -35,6 +32,9 @@ Add your description here
 - Updated dev mode (docker-compose.dev.yml, docker/nginx/dev-nocache.inc, docker/nginx/default.conf, scripts/manage.sh --dev) to bypass Nginx FastCGI cache and 30d static asset browser cache, set Anubis plain-HTTP cookie flags in dev, and revalidate PHP OPcache on every request so edits appear... [docker-compose.dev.yml]
 - Fixed 0700->0644 permissions on newly added favicon/manifest/og-image files in app/public/assets/img/, fixed icon paths in site.webmanifest to /dbgenvoc/assets/img/..., added ico|webp|webmanifest to docker/nginx/default.conf static regex, and wired light/dark favicons (favicon.png +... [app/src/partials/seo-head.php]
 - Upgraded Schema.org JSON-LD in app/public/index.php to a @graph of WebSite (with SearchAction EntryPoint), Organization (BRIC-NIBMG), and Dataset (DOI sameAs/identifier, keywords, measurementTechnique, variableMeasured, and ScholarlyArticle citation).
+- Allow exact base redirect ^/dbgenvoc$ after deny-ai-crawlers-and-cli and expand allow-social-preview-bots (opengraph, facebot, meta-externalfetcher, redditbot, vkshare, viber, iframely, snapchat). Reason: Anubis OG_PASSTHROUGH does not follow/extract OG tags from Nginx 301 on /dbgenvoc (no... [docker/anubis/botPolicies.yaml]
+- Set absolute_redirect off in internal Nginx server block. Reason: default absolute_redirect on caused 301 on /dbgenvoc to emit Location: http://research.nibmg.ac.in:8080/dbgenvoc/ leaking internal port 8080; relative Location: /dbgenvoc/ preserves HTTPS and port 443. [docker/nginx/default.conf]
+- Add og:image:type (image/png), og:image:width (1200), og:image:height (630), og:locale (en_US), theme-color (#5DADE2 matching navbar), and twitter:image:alt in seo-head.php; tighten index.php meta description from 165 to 140 chars to resolve OG/SEO audit warnings. [app/src/partials/seo-head.php]
 
 ## Notes
 - v1.0 (2026-11-18): Initial maintained release — cleaned 213->81 files (old/ archived), added PDO layer, prepared statements, PHPMailer Gmail SMTP, Docker + SQLite [CHANGELOG.md]
@@ -43,6 +43,7 @@ Add your description here
 - v1.3 (2026-11-18): Fixed import_from_mysql.py positional INSERT column-order mismatch by parsing CREATE TABLE column order from MySQL dump [scripts/import_from_mysql.py]
 - ANUBIS_COOKIE_SECURE=false and ANUBIS_COOKIE_PARTITIONED=false are currently set in .env for plain-HTTP LAN testing; switch both back to true behind HTTPS in production. [.env]
 - Operational gotcha: On hosts with Docker CLI 29+ (min API 1.44) and Podman 4.9.x (API 1.41), raw docker commands fail; always use ./scripts/manage.sh. Whenever HTTP_PORT changes in .env, re-run parent infra/manage.sh sync-portals so nibmg-nginx does not keep proxying to a stale port. [scripts/manage.sh]
+- Production cache-flush gotcha: after PHP/SEO template edits, restart dbgenvoc-app (OPcache validate_timestamps=0), restart dbgenvoc-nginx (refreshes app:9000 container IP), clear data/nginx-cache/fastcgi/* (30d persistent FastCGI cache), and restart dbgenvoc-anubis (flushes 24h in-memory... [data/nginx-cache/fastcgi]
 
 ## Key files
 - `docker-compose.yml`
@@ -55,16 +56,16 @@ Add your description here
 - `app/public/index.php`
 - `dbgenvoc.conf`
 - `infra/manage.sh`
+- `docker/anubis/botPolicies.yaml`
+- `app/src/partials/seo-head.php`
 - `app/src/db.php`
 - `import_from_mysql.py`
 - `login.php`
 - `register.php`
 - `app/src/mailer.php`
 - `app/public/contact.php`
-- `auth/captcha.php`
 - `contact.php`
-- `register.php/contact.php`
-- `docker/nginx/host-nginx-snippet.conf`
+- `auth/captcha.php`
 
 ## Open questions
 - None logged yet.

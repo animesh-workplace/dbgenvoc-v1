@@ -10,7 +10,7 @@ if (!empty($_COOKIE[session_name()])) {
 <head>
 	<?php
 	$page_title = 'dbGENVOC | BRIC-NIBMG';
-	$page_description = 'dbGENVOC is a free, curated genomic database of somatic and germline variants in Indian oral cancer, TCGA-HNSCC, and peer-reviewed studies, maintained by BRIC-NIBMG.';
+	$page_description = 'dbGENVOC is a free database of somatic and germline genomic variants in Indian oral cancer, TCGA-HNSCC, and published studies by BRIC-NIBMG.';
 	$page_canonical = 'https://research.nibmg.ac.in/dbgenvoc/';
 	require __DIR__ . '/../src/partials/seo-head.php';
 	?>

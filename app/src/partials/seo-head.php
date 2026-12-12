@@ -30,6 +30,7 @@ $rybbit_script_url = trim((string) (getenv('RYBBIT_SCRIPT_URL') ?: '/analytics/a
 ?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5DADE2">
 <link rel="icon" type="image/png" href="/dbgenvoc/assets/img/favicon.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" href="/dbgenvoc/assets/img/favicon-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="/dbgenvoc/assets/img/favicon-96x96.png" sizes="96x96">
@@ -49,6 +50,7 @@ $rybbit_script_url = trim((string) (getenv('RYBBIT_SCRIPT_URL') ?: '/analytics/a
 	<link rel="canonical" href="<?php echo $seo_esc($seo_canonical); ?>">
 <?php endif; ?>
 <meta property="og:site_name" content="<?php echo $seo_esc($seo_site_name); ?>">
+<meta property="og:locale" content="en_US">
 <meta property="og:type" content="<?php echo $seo_esc($seo_og_type); ?>">
 <meta property="og:title" content="<?php echo $seo_esc($seo_title); ?>">
 <?php if ($seo_description !== ''): ?>
@@ -58,6 +60,9 @@ $rybbit_script_url = trim((string) (getenv('RYBBIT_SCRIPT_URL') ?: '/analytics/a
 	<meta property="og:url" content="<?php echo $seo_esc($seo_canonical); ?>">
 <?php endif; ?>
 <meta property="og:image" content="<?php echo $seo_esc($seo_og_image); ?>">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="dbGENVOC — Database of Genomic Variants of Oral Cancer (BRIC-NIBMG)">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?php echo $seo_esc($seo_title); ?>">
@@ -65,6 +70,7 @@ $rybbit_script_url = trim((string) (getenv('RYBBIT_SCRIPT_URL') ?: '/analytics/a
 	<meta name="twitter:description" content="<?php echo $seo_esc($seo_description); ?>">
 <?php endif; ?>
 <meta name="twitter:image" content="<?php echo $seo_esc($seo_og_image); ?>">
+<meta name="twitter:image:alt" content="dbGENVOC — Database of Genomic Variants of Oral Cancer (BRIC-NIBMG)">
 <?php if ($rybbit_site_id !== '' && $rybbit_script_url !== ''): ?>
 	<script src="<?php echo $seo_esc($rybbit_script_url); ?>" data-site-id="<?php echo $seo_esc($rybbit_site_id); ?>"
 		defer></script>

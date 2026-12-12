@@ -29,6 +29,10 @@ bots:
     user_agent_regex: '(?i)(gptbot|claudebot|claude-web|anthropic-ai|bytespider|ccbot|google-extended|applebot-extended|perplexitybot|amazonbot|meta-externalagent|facebookbot|omgili|yandexbot|petalbot|scrapy|python-requests|python-urllib|curl/|wget|httpclient|go-http-client|java/|libwww|okhttp)'
     action: DENY
 
+  - name: allow-base-redirect
+    path_regex: ^/dbgenvoc$
+    action: ALLOW
+
   - name: allow-autocomplete-api
     path_regex: ^/dbgenvoc/api/search-(genes|pathways)\.php$
     action: ALLOW
@@ -43,7 +47,7 @@ bots:
     action: ALLOW
 
   - name: allow-social-preview-bots
-    user_agent_regex: '(?i)(facebookexternalhit|whatsapp|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterest|skypeuripreview|embedly|mastodon|bluesky)'
+    user_agent_regex: '(?i)(facebookexternalhit|facebot|meta-externalfetcher|whatsapp|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterest|skypeuripreview|embedly|mastodon|bluesky|opengraph|redditbot|vkshare|viber|iframely|snapchat)'
     action: ALLOW
 
   - name: challenge-all-default-deny
