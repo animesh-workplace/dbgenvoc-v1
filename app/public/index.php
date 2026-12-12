@@ -252,55 +252,8 @@ if (!empty($_COOKIE[session_name()])) {
 
 
 <body>
-	<nav class="navbar navbar-expand navbar-light fixed-top" style="height:68px; background-color: #5DADE2;">
-		<!--<a class="navbar-brand font-weight-bold" href="/dbgenvoc/" >
- <img src="/dbgenvoc/assets/img/dbgenvoc.png" alt="logo" style="width:150px;">
-Oral Cancer Variants Database
-</a>-->
-		<a class="navbar-brand font-weight-bold" href="/dbgenvoc/">
-			<img src="/dbgenvoc/assets/img/dbgenvoc.png" alt="dbGENVOC logo" style="width:500px;">
-		</a>
-
-		<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
-			<span class="navbar-toggler-icon"></span>
-		</button>
-
-		<div class="collapse navbar-collapse justify-content-end" id="collapsibleNavbar">
-			<ul class="navbar-nav">
-				<li class="nav-item">
-					<a class="nav-link font-weight-bold" href="/dbgenvoc/">Home</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link font-weight-bold" href="/dbgenvoc/help.php">Help</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link font-weight-bold" href="/dbgenvoc/contact.php">Contact Us</a>
-				</li>
-				<li class="nav-item">
-					<?php
-					if (!empty($_SESSION["loggedin"])) {
-						?>
-						<a class="nav-link font-weight-bold"
-							href="/dbgenvoc/auth/logout.php"><b><?php echo htmlspecialchars($_SESSION["username"]); ?></b>
-							log out</a>
-
-						<?php
-					}
-					?>
-				</li>
-
-			</ul>
-		</div>
-
-		<a class="navbar-brand" href="https://www.nibmg.ac.in" target="_blank">
-			<img src="/dbgenvoc/assets/img/nibmg.png" alt="NIBMG logo" style="width:100px;">
-		</a>
-	</nav><br><br>
-	<br><br><br>
-	<br>
-
-	<br>
-	<div class="container" style="border: 0.1px solid #ccc; padding: 10px;">
+	<?php require __DIR__ . '/../src/partials/navbar.php'; ?>
+	<div class="container mt-3" style="border: 0.1px solid #ccc; padding: 15px;">
 		<h1 class="h5 text-dark">About Genomic Variants of Oral Cancer Database</h1>
 		<p class="font-weight-normal">
 			dbGENVOC, a comprehensive, flexible database framework, developed with an aim to allow potential users to
@@ -396,19 +349,21 @@ Oral Cancer Variants Database
 
 
 	<br>
-	<form class="form-inline" name='form' method='get' action="/dbgenvoc/results.php">
+	<form name='form' method='get' action="/dbgenvoc/results.php">
 		<!--<form class="form-inline" name='form' method='get' action="result-multiregion.php"> -->
 		<!--<form class="form-inline" name='form' method='get' action="result-graph2.php"> -->
 		<div class="container">
 			<h2 class="h6 text-dark">Start using Oral Cancer Variants Database site by searching for gene OR a region.
 			</h2>
-			<div class="search-box">
-				<input class="form-control" autocomplete="off" type="text" size="66" name="name" id="name"
-					placeholder="Enter gene name or multiple gene names or region">
+			<div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center mb-3">
+				<div class="search-box mr-sm-2 mb-2 mb-sm-0">
+					<input class="form-control" autocomplete="off" type="text" name="name" id="name"
+						placeholder="Enter gene name or multiple gene names or region">
 
-				<div class="result"></div>
+					<div class="result"></div>
+				</div>
+				<button class="btn btn-secondary" type="submit">Search</button>
 			</div>
-			<button class="btn btn-secondary" height="25px" type="submit">Search</button>
 			<p class="font-weight-bold">Example Search:</p>
 			<p class="text-dark">Gene: &nbsp;<a href="/dbgenvoc/results.php?name=fat1">FAT1</a></p>
 			<p class="text-dark">Multiple genes: &nbsp;<a href="/dbgenvoc/results.php?name=TP53+BRCA2+NOTCH1">TP53 BRCA2

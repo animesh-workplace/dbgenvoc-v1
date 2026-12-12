@@ -271,56 +271,17 @@ require __DIR__ . '/../../src/partials/seo-head.php';
 
 </head>
 <body>
-
-    <nav class="navbar navbar-expand navbar-light fixed-top" style="height:68px; background-color: #5DADE2;">
-<!--	<a class="navbar-brand font-weight-bold" href="/dbgenvoc/" >
-    <img src="/dbgenvoc/assets/img/dbgenvoc.png" alt="logo" style="width:150px;">
-    Oral Cancer Variants Database
-    </a>-->
-    <a class="navbar-brand font-weight-bold" href="/dbgenvoc/" >
-    <img src="/dbgenvoc/assets/img/dbgenvoc.png" alt="logo" style="width:500px;">
-    </a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-    <div class="collapse navbar-collapse justify-content-end" id="collapsibleNavbar">
-    <ul class="navbar-nav">
-    <li class="nav-item">
-    <a class="nav-link font-weight-bold" href="/dbgenvoc/">Home</a>
-    </li>
-    <li class="nav-item">
-    <a class="nav-link font-weight-bold" href="/dbgenvoc/help.php">Help</a>
-    </li>
-    <li class="nav-item">
-    <a class="nav-link font-weight-bold" href="/dbgenvoc/contact.php">Contact Us</a>
-    </li>
-    <li class="nav-item">
-    <?php
-    if(!empty($_SESSION["loggedin"])){
-    ?>
-    <a class="nav-link font-weight-bold" href="/dbgenvoc/auth/logout.php"><b><?php echo htmlspecialchars($_SESSION["username"]); ?></b> log out</a>
-    <?php
-    }
-    ?>
-    </li>
-    </ul>
-    </div>
-    <a class="navbar-brand" href="https://www.nibmg.ac.in" target="_blank">
-    <img src="/dbgenvoc/assets/img/nibmg.png" alt="logo" style="width:100px;">
-    </a>
-
-    </nav><br><br>
-    <br><br><br>
+    <?php require __DIR__ . '/../../src/partials/navbar.php'; ?>
 
     <!--<link rel="stylesheet" type="text/css" href="../dbgenvoc/css/login/bootstrap.css" />-->
 
     <style type="text/css">
         body{ font: 14px sans-serif; }
-        .wrapper{ width: 400px; padding: 20px; }
+        .wrapper{ width: 100%; max-width: 500px; padding: 20px; }
     </style>
 
 
-    <div class="container">
+    <div class="container mt-3">
         <p><b>Note: </b> In order to prevent identification of a patient or a participant, access to germline data is controlled, You can obtain access to the germline data after completing the following registration process. The dbGENVOC Data Access Committee (DACO) will review the research proposal and determine whether access can be provided. The procedure of determination normally is about <mark>five working days</mark>, after submission of the registration form.
 <br>
 Data on somatic variants are freely accessible.
@@ -360,7 +321,7 @@ Data on somatic variants are freely accessible.
 
             <div class="form-group <?php echo (!empty($researchErr)) ? 'has-error' : ''; ?>">
                 <label>Research details <br> (To be provided in a structured manner: Introduction, Research questions, Identification of questions to answer which dbGENVOC germline data are required.)</label>
-                <textarea name="research" class="form-control" rows="6" cols="100" wrap="hard" placeholder="word limit: 5000"><?php echo htmlspecialchars($research, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                <textarea name="research" class="form-control" rows="6" wrap="hard" placeholder="word limit: 5000"><?php echo htmlspecialchars($research, ENT_QUOTES, 'UTF-8'); ?></textarea>
                 <span class="help-block"><?php //echo $researchErr; ?></span>
             </div>
             <div class="form-group <?php echo (!empty($username_err)) ? 'has-error' : ''; ?>">
@@ -370,7 +331,7 @@ Data on somatic variants are freely accessible.
             </div>
         <div class="form-group <?php echo (!empty($captcha_err)) ? 'has-error' : ''; ?>">
                 <label>Enter the text as shown below<font color="red">*</font></label>
-                <img src="/dbgenvoc/auth/captcha.php" alt="CAPTCHA verification code" /> <input type="text" name="captcha" class="form-control">
+                <img src="/dbgenvoc/auth/captcha.php" alt="CAPTCHA verification code" class="img-fluid mb-2" /> <input type="text" name="captcha" class="form-control">
                 <span class="help-block" style="color:red;font-weight:bold"><?php echo $captcha_err; ?></span>
             </div>
     <div class="form-group">

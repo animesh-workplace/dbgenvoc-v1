@@ -42,17 +42,17 @@ require __DIR__ . '/../src/partials/seo-head.php';
 
 
 <body>
-    <?php require __DIR__ . '/../src/partials/navbar.php'; ?><br><br><br><br><br>
+    <?php require __DIR__ . '/../src/partials/navbar.php'; ?>
 
-    <div class="container wrapper">
-        <button onclick="history.go(-1);">Return to previous page</button>
+    <div class="container mt-3">
+        <button class="btn btn-sm btn-outline-secondary mb-2" onclick="history.go(-1);">Return to previous page</button>
     </div>
     <h1 class="h4 text-center">Search results</h1>
-    <br><br>
+    <br>
     <style>
         .row>div {
             outline: 0.01px solid #ccc;
-            padding: 30;
+            padding: 15px;
             margin-bottom: 0.01px;
             margin-top: 0.01px;
         }
@@ -60,7 +60,7 @@ require __DIR__ . '/../src/partials/seo-head.php';
 
     <style>
         p {
-            word-break: break-all;
+            overflow-wrap: break-word;
         }
     </style>
 
@@ -547,9 +547,9 @@ require __DIR__ . '/../src/partials/seo-head.php';
 <div class='d-flex flex-wrap align-items-start justify-content-center' id='normal_gene_color'></div>
         <br>
  <div class='row'>
-      <div class='col'>  <div id='graph_for_new_variant_class'></div> </div>
-      <div class='col'>  <div id='graph_for_variant_type'></div> </div>
-      <div class='col'>  <div id='graph_for_snv_class'></div> </div>
+      <div class='col-12 col-md-6 col-lg-4'>  <div id='graph_for_new_variant_class'></div> </div>
+      <div class='col-12 col-md-6 col-lg-4'>  <div id='graph_for_variant_type'></div> </div>
+      <div class='col-12 col-md-6 col-lg-4'>  <div id='graph_for_snv_class'></div> </div>
     </div>
   </div>
 <br><br>
@@ -657,10 +657,10 @@ require __DIR__ . '/../src/partials/seo-head.php';
 <div class='d-flex flex-wrap align-items-start justify-content-center' id='disease_gene_color'></div>
         <br>
     <div class='row'>
-      <div class='col'>  <div id='graph_for_disease_variant_class_coding'></div> </div>
-      <div class='col' id='remove_this'>  <div id='graph_for_disease_variant_class_noncoding'></div> </div>
-      <div class='col'>  <div id='graph_for_disease_variant_type'></div> </div>
-      <div class='col'>  <div id='graph_for_disease_snv_class'></div> </div>
+      <div class='col-12 col-md-6 col-xl-3'>  <div id='graph_for_disease_variant_class_coding'></div> </div>
+      <div class='col-12 col-md-6 col-xl-3' id='remove_this'>  <div id='graph_for_disease_variant_class_noncoding'></div> </div>
+      <div class='col-12 col-md-6 col-xl-3'>  <div id='graph_for_disease_variant_type'></div> </div>
+      <div class='col-12 col-md-6 col-xl-3'>  <div id='graph_for_disease_snv_class'></div> </div>
     </div>
   </div>
 <br><br>
@@ -778,10 +778,10 @@ require __DIR__ . '/../src/partials/seo-head.php';
 <div class='d-flex flex-wrap align-items-start justify-content-center' id='jr_gene_color'></div>
         <br>
     <div class='row'>
-      <div class='col'>  <div id='graph_for_jr_variant_class_coding'></div> </div>
-      <div class='col' id='remove_this'>  <div id='graph_for_jr_variant_class_noncoding'></div> </div>
-      <div class='col'>  <div id='graph_for_jr_variant_type'></div> </div>
-      <div class='col'>  <div id='graph_for_jr_snv_class'></div> </div>
+      <div class='col-12 col-md-6 col-xl-3'>  <div id='graph_for_jr_variant_class_coding'></div> </div>
+      <div class='col-12 col-md-6 col-xl-3' id='remove_this'>  <div id='graph_for_jr_variant_class_noncoding'></div> </div>
+      <div class='col-12 col-md-6 col-xl-3'>  <div id='graph_for_jr_variant_type'></div> </div>
+      <div class='col-12 col-md-6 col-xl-3'>  <div id='graph_for_jr_snv_class'></div> </div>
     </div>
   </div>
 <br><br>

@@ -1,0 +1,93 @@
+/* Global responsive layout helpers for dbGENVOC */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  padding-top: 76px;
+}
+
+/* Navbar responsiveness */
+.dbgenvoc-navbar {
+  min-height: 68px;
+  background-color: #5DADE2;
+}
+
+.dbgenvoc-navbar .dbgenvoc-brand {
+  max-width: calc(100% - 140px);
+  margin-right: 0.5rem;
+}
+
+.dbgenvoc-navbar .dbgenvoc-logo {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+}
+
+.dbgenvoc-navbar .nibmg-logo {
+  width: 72px;
+  height: auto;
+  display: block;
+}
+
+@media (min-width: 992px) {
+  .dbgenvoc-navbar .dbgenvoc-brand {
+    max-width: 500px;
+  }
+  .dbgenvoc-navbar .dbgenvoc-logo {
+    max-width: 500px;
+  }
+  .dbgenvoc-navbar .nibmg-logo {
+    width: 100px;
+  }
+}
+
+/* Responsive search boxes & forms */
+.search-box,
+.search-box1,
+.search-box2 {
+  width: 100% !important;
+  max-width: 600px;
+}
+
+.wrapper {
+  width: 100% !important;
+}
+
+/* Responsive SVGs and DataTables wrappers */
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+div.dataTables_wrapper {
+  max-width: 100%;
+}
+
+/* Wrap long genomic coordinates / URLs cleanly on small screens */
+.container,
+.container-fluid {
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 575.98px) {
+  .dbgenvoc-navbar .nibmg-brand {
+    display: none;
+  }
+  .dbgenvoc-navbar .dbgenvoc-brand {
+    max-width: calc(100% - 70px);
+  }
+  .dataTables_wrapper .dt-buttons,
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_length {
+    float: none !important;
+    text-align: left !important;
+    margin-bottom: 0.5rem;
+  }
+  .dataTables_wrapper .dataTables_filter input {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+}

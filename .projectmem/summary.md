@@ -1,4 +1,4 @@
-# projectmem - dbgenvoc_v1
+# projectmem - dbgenvoc-v1
 
 _Last updated: 2026-12-12_
 
@@ -19,8 +19,7 @@ Add your description here
 - ...and 2 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
-- ...17 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
-- Default HTTP_PORT changed from 8080 to 8000 (.env.example, docker-compose.yml) and CSP updated in docker/nginx/default.conf with 'unsafe-eval' in script-src for lodash/DataTables. [docker-compose.yml]
+- ...18 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
 - SEO & Analytics Cleanup: Removed deprecated Umami JS from all 7 PHP pages; disabled Anubis SERVE_ROBOTS_TXT and added allow-robots-and-sitemap + Googlebot/Bingbot public-page rules in botPolicies.yaml; added app/public/robots.txt and app/public/sitemap.xml with explicit Nginx locations; added... [app/public/index.php]
 - Centralized <head> SEO, Open Graph, og:image, Twitter Card, and Rybbit analytics (RYBBIT_SITE_ID / RYBBIT_SCRIPT_URL) in app/src/partials/seo-head.php; standardized page titles across index.php ('dbGENVOC - Database of Genomic Variants of Oral Cancer | BRIC-NIBMG'), results.php ('Results |... [app/src/partials/seo-head.php]
 - Tightened results.php rate limit in docker/nginx/default.conf from 60r/m (burst=30) to 12r/m (burst=6 nodelay, ~5s/token, ~30s full drain) and added custom self-contained HTTP 429 page at app/public/429.html with Retry-After: 30. [docker/nginx/default.conf]
@@ -35,6 +34,7 @@ Add your description here
 - Make db_close(&$pdo = null) optional and pass $user_db in contact.php and auth/register.php; render $feedbackErr in contact.php. Reason: 0-arg db_close() threw PHP 8.3 ArgumentCountError (HTTP 500) whenever contact/register validation failed. [app/src/db.php]
 - Set PHPMailer Timeout=10 and flush HTTP redirect via fastcgi_finish_request() before sending emails in contact.php (?sent=1 banner) and auth/register.php. Reason: PHPMailer defaulted to 300s timeout, hanging form submits when outbound SMTP is blocked. [app/src/mailer.php]
 - Added 301 legacy subpath redirect (/dbcares/dbgenvoc and /dbcares/dbgenvoc/* -> /dbgenvoc/*, preserving subpaths and query strings) to docker/nginx/host-nginx-snippet.conf for outer Nginx.
+- Add shared responsive.css (loaded via seo-head.php), convert navbar.php to navbar-expand-lg with fluid logo sizing, deduplicate inline navbars across index/contact/login/register/reset-password, make .wrapper/.search-box* fluid, and update results.php D3 chart grid columns to col-12 col-md-6... [app/public/assets/css/responsive.css]
 
 ## Notes
 - v1.0 (2026-11-18): Initial maintained release — cleaned 213->81 files (old/ archived), added PDO layer, prepared statements, PHPMailer Gmail SMTP, Docker + SQLite [CHANGELOG.md]
@@ -49,8 +49,8 @@ Add your description here
 
 ## Key files
 - `docker-compose.yml`
-- `app/public/results.php`
 - `results.php`
+- `app/public/results.php`
 - `docker/nginx/default.conf`
 - `contact.php`
 - `app/src/mailer.php`
@@ -65,8 +65,8 @@ Add your description here
 - `infra/manage.sh`
 - `app/src/partials/seo-head.php`
 - `import_from_mysql.py`
-- `register.php`
 - `login.php`
+- `register.php`
 - `app/public/contact.php`
 
 ## Open questions

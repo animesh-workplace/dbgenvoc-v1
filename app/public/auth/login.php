@@ -112,50 +112,7 @@ require __DIR__ . '/../../src/partials/seo-head.php';
 </head>
 
 <body>
-
-    <nav class="navbar navbar-expand navbar-light fixed-top" style="height:68px; background-color: #5DADE2;">
-        <!--<a class="navbar-brand font-weight-bold" href="/dbgenvoc/" >
- <img src="/dbgenvoc/assets/img/dbgenvoc.png" alt="logo" style="width:150px;">
-Oral Cancer Variants Database
-</a>-->
-        <a class="navbar-brand font-weight-bold" href="/dbgenvoc/">
-            <img src="/dbgenvoc/assets/img/dbgenvoc.png" alt="logo" style="width:500px;">
-        </a>
-
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-end" id="collapsibleNavbar">
-
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link font-weight-bold" href="/dbgenvoc/">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link font-weight-bold" href="/dbgenvoc/help.php">Help</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link font-weight-bold" href="/dbgenvoc/contact.php">Contact Us</a>
-                </li>
-                <li class="nav-item">
-                    <?php
-                    if (!empty($_SESSION["loggedin"])) {
-                        ?>
-                        <a class="nav-link font-weight-bold"
-                            href="/dbgenvoc/auth/logout.php"><b><?php echo htmlspecialchars($_SESSION["username"]); ?></b> log
-                            out</a>
-                        <?php
-                    }
-                    ?>
-                </li>
-            </ul>
-        </div>
-        <a class="navbar-brand" href="https://www.nibmg.ac.in" target="_blank">
-            <img src="/dbgenvoc/assets/img/nibmg.png" alt="logo" style="width:100px;">
-        </a>
-
-    </nav><br><br>
-    <br><br><br>
+    <?php require __DIR__ . '/../../src/partials/navbar.php'; ?>
 
     <!-- <link rel="stylesheet" type="text/css" href="../dbgenvoc/css/login/bootstrap.css" />-->
 
@@ -165,7 +122,8 @@ Oral Cancer Variants Database
         }
 
         .wrapper {
-            width: 500px;
+            width: 100%;
+            max-width: 500px;
             padding: 20px;
         }
     </style>

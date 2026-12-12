@@ -9,7 +9,7 @@ require __DIR__ . '/../../src/partials/seo-head.php';
     <link rel="stylesheet" href="/dbgenvoc/assets/css/vendor/bootstrap.min.css">
     <style type="text/css">
         body { font: 14px sans-serif; }
-        .wrapper { width: 350px; padding: 20px; }
+        .wrapper { width: 100%; max-width: 400px; padding: 20px; }
     </style>
 </head>
 <body>

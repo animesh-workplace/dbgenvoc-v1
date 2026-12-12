@@ -20,9 +20,8 @@ require __DIR__ . '/../../src/partials/seo-head.php';
 </head>
 <body>
 <?php require __DIR__ . '/../../src/partials/navbar.php'; ?>
-<br><br><br><br><br><br><br><br>
 
-<div class="container" style="border: 0.01px solid #ccc">
+<div class="container mt-4 p-3" style="border: 0.01px solid #ccc">
     <p class="font-weight-bold">
         We appreciate your interest in dbGENVOC germline data. The dbGENVOC Data Access Committee (DACO) will review the research proposal and determine whether access can be provided. The procedure of determination normally is about <mark>five working days</mark>, after submission of the registration form. We will contact you with login credentials through email: <a href="mailto:dbgenvoc-daco@nibmg.ac.in">dbgenvoc-daco@nibmg.ac.in</a> after successful fulfillment of all the requirements. Thank you.
     </p>

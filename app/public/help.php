@@ -19,9 +19,8 @@ require __DIR__ . '/../src/partials/seo-head.php';
 </head>
 <body>
 <?php require __DIR__ . '/../src/partials/navbar.php'; ?>
-<br><br><br><br><br>
 
-<div class="container" style="border: 0.1px solid #ccc">
+<div class="container mt-3 p-3" style="border: 0.1px solid #ccc">
     <h1 class="h5 text-dark">About Genomic Variants of Oral Cancer Database</h1>
     <p class="font-weight-normal">
         dbGENVOC, a comprehensive, flexible database framework, developed with an aim to allow potential users to access, query, browse and download somatic variation data from Indian oral cancer patients. This database will store variant calls from various studies that uses massively parallel sequencing to generate genome-scale data. First release of dbGENVOC contains (i) ~24 million somatic variants derived from whole exome sequences of 100 Indian oral cancer patients and whole genome sequences of 5 oral cancer patients from India, (ii) somatic variation data from 220 patient samples drawn from the USA and analyzed by TCGA-HNSCC project and (iii) manually curated variation data of 118 patients from recently published peer-reviewed publications. Variants were identified by the community approved best practice protocol and annotated using multiple analytic pipeline. This repository has the potential to support advances in oral cancer research and will be a major step in moving forward from simply cataloging variants to gain insight into their significance. It is freely available and will be updated frequently with variation data from additional oral cancer patients.

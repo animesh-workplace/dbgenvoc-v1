@@ -71,6 +71,7 @@ $rybbit_script_url = trim((string) (getenv('RYBBIT_SCRIPT_URL') ?: '/analytics/a
 <?php endif; ?>
 <meta name="twitter:image" content="<?php echo $seo_esc($seo_og_image); ?>">
 <meta name="twitter:image:alt" content="dbGENVOC — Database of Genomic Variants of Oral Cancer (BRIC-NIBMG)">
+<link rel="stylesheet" href="/dbgenvoc/assets/css/responsive.css">
 <?php if ($rybbit_site_id !== '' && $rybbit_script_url !== ''): ?>
 	<script src="<?php echo $seo_esc($rybbit_script_url); ?>" data-site-id="<?php echo $seo_esc($rybbit_site_id); ?>"
 		defer></script>
