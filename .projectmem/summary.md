@@ -1,4 +1,4 @@
-# projectmem - dbgenvoc-v1
+# projectmem - dbgenvoc_v1
 
 _Last updated: 2026-12-12_
 
@@ -19,8 +19,7 @@ Add your description here
 - ...and 2 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
-- ...16 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
-- Dev Instant Reload (docker-compose.dev.yml + docker/php-dev.ini): Mount zz-dev.ini (opcache.validate_timestamps=1, revalidate_freq=0, display_errors=On) for <=1s code reload without rebuilds (never use in production). [docker-compose.dev.yml]
+- ...17 earlier decisions not shown (`pjm search`, or `search_events(query)` via MCP)
 - Default HTTP_PORT changed from 8080 to 8000 (.env.example, docker-compose.yml) and CSP updated in docker/nginx/default.conf with 'unsafe-eval' in script-src for lodash/DataTables. [docker-compose.yml]
 - SEO & Analytics Cleanup: Removed deprecated Umami JS from all 7 PHP pages; disabled Anubis SERVE_ROBOTS_TXT and added allow-robots-and-sitemap + Googlebot/Bingbot public-page rules in botPolicies.yaml; added app/public/robots.txt and app/public/sitemap.xml with explicit Nginx locations; added... [app/public/index.php]
 - Centralized <head> SEO, Open Graph, og:image, Twitter Card, and Rybbit analytics (RYBBIT_SITE_ID / RYBBIT_SCRIPT_URL) in app/src/partials/seo-head.php; standardized page titles across index.php ('dbGENVOC - Database of Genomic Variants of Oral Cancer | BRIC-NIBMG'), results.php ('Results |... [app/src/partials/seo-head.php]
@@ -35,6 +34,7 @@ Add your description here
 - Add allow-captcha-image (^/dbgenvoc/auth/captcha.php$ -> ALLOW after deny-ai-crawlers-and-cli) and include contact.php in challenge-auth-api. Reason: contact.php matched challenge-all-default-deny while captcha.php matched challenge-auth-api (different policyRuleHash), so Anubis returned an HTML... [docker/anubis/botPolicies.yaml]
 - Make db_close(&$pdo = null) optional and pass $user_db in contact.php and auth/register.php; render $feedbackErr in contact.php. Reason: 0-arg db_close() threw PHP 8.3 ArgumentCountError (HTTP 500) whenever contact/register validation failed. [app/src/db.php]
 - Set PHPMailer Timeout=10 and flush HTTP redirect via fastcgi_finish_request() before sending emails in contact.php (?sent=1 banner) and auth/register.php. Reason: PHPMailer defaulted to 300s timeout, hanging form submits when outbound SMTP is blocked. [app/src/mailer.php]
+- Added 301 legacy subpath redirect (/dbcares/dbgenvoc and /dbcares/dbgenvoc/* -> /dbgenvoc/*, preserving subpaths and query strings) to docker/nginx/host-nginx-snippet.conf for outer Nginx.
 
 ## Notes
 - v1.0 (2026-11-18): Initial maintained release — cleaned 213->81 files (old/ archived), added PDO layer, prepared statements, PHPMailer Gmail SMTP, Docker + SQLite [CHANGELOG.md]
@@ -45,6 +45,7 @@ Add your description here
 - Operational gotcha: On hosts with Docker CLI 29+ (min API 1.44) and Podman 4.9.x (API 1.41), raw docker commands fail; always use ./scripts/manage.sh. Whenever HTTP_PORT changes in .env, re-run parent infra/manage.sh sync-portals so nibmg-nginx does not keep proxying to a stale port. [scripts/manage.sh]
 - Production cache-flush gotcha: after PHP/SEO template edits, restart dbgenvoc-app (OPcache validate_timestamps=0), restart dbgenvoc-nginx (refreshes app:9000 container IP), clear data/nginx-cache/fastcgi/* (30d persistent FastCGI cache), and restart dbgenvoc-anubis (flushes 24h in-memory... [data/nginx-cache/fastcgi]
 - Network gotcha: outbound SMTP (ports 25/465/587 to smtp.gmail.com) is blocked/timed out at the institute firewall for both host and dbgenvoc-app, while outbound HTTPS (port 443) works. Forms save to users.sqlite and respond immediately, but DAC/applicant emails require either an IT firewall rule... [app/src/mailer.php]
+- Merge: fix(contact,auth,anubis): fix CAPTCHA loading, db_close 500, and SMTP hang
 
 ## Key files
 - `docker-compose.yml`
@@ -59,6 +60,7 @@ Add your description here
 - `app/src/db.php`
 - `CHANGELOG.md`
 - `app/public/index.php`
+- `docker/nginx/host-nginx-snippet.conf`
 - `dbgenvoc.conf`
 - `infra/manage.sh`
 - `app/src/partials/seo-head.php`
@@ -66,7 +68,6 @@ Add your description here
 - `register.php`
 - `login.php`
 - `app/public/contact.php`
-- `auth/captcha.php`
 
 ## Open questions
 - None logged yet.
